@@ -152,3 +152,14 @@ Fase 2 (URLs, salvamento atômico, fotos no Storage), Fase 3 (retrofit de design
 - Task 1: minor (deferred, client): friendlyDbError shows raw HTML from WAF blocks; header fields lack maxLength; extractPlainText can split surrogate pair; RPC/loadMinute ship search_tsv (add select list)
 - Task 1: minor (deferred): positions get gaps on guarded skip; meeting_actions.workspace_id not FK-tied to minute; test gaps (cross-project hijack, stranger with existing id, viewer delete, project delete with linked task); order-dependent tests
 - Task 1: minor (deferred): duplicate action id in one save fails with 21000 (client dedupes); invalid status fails 23514
+
+## Convites e Administração (publicado em 05/11/2026, main @ 73137e2)
+
+Pendências registradas nas revisões:
+
+- T3 minor (deferred): invite_required matched by regex only; unreachable user_exists messages; reload during set-password leaves passwordless session (document)
+- T4: review Approved. minor (deferred): reload failure overwrites success feedback; ref-guard double submit; Promise.allSettled in overview; table captions/scope; Date.parse in top-5 sort
+- T2 minor (deferred): sent_count race; Unicode lowercase vs PG lower; unused deno.json map; Vercel preview origin not in CORS
+- T2: parked — missing tests for logErr/noteErr 500 branches and log payload — Ruling: code verified correct by re-review; tests are non-blocking follow-up
+- T1 minor (deferred): photos_bytes expensive/approximate; TLS rejectUnauthorized false in pg test helper
+- T1: re-review ADDRESSED all; Approve. parked/minor: concurrent first-login false access_revoked (fails closed); access_status comment mismatch for expired/restored invitees; uppercase test vacuous; revoked_at should come from DB clock (BEFORE UPDATE trigger) — Ruling: defer to final review triage
