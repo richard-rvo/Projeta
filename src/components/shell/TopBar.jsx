@@ -1,5 +1,7 @@
 import React, { useContext, useState } from 'react';
 import { AppContext } from '@/context/AppContext';
+import { useManagement } from '@/features/management/ManagementContext';
+import { loadManagementEventsForBackup } from '@/features/management/repository';
 import { cn } from '@/lib/utils';
 import { exportWorkspaceBackup } from '@/utils/supabaseRepository';
 import ProjectDialog from '@/components/ProjectDialog';
@@ -28,7 +30,8 @@ import {
 } from 'lucide-react';
 
 const GLOBAL_TITLES = {
-  pagePortfolio: 'Portfólio',
+  pageToday: 'Hoje',
+  pagePortfolio: 'Projetos',
   pageAnomalies: 'Anomalias',
   pageReports: 'Relatórios',
   pageSettings: 'Configurações',
@@ -42,6 +45,7 @@ const GLOBAL_TITLES = {
  * linha só — identidade à esquerda, views no centro, busca à direita.
  */
 export default function TopBar() {
+  const management = useManagement();
   const {
     state, selectProject, toggleCommandPalette,
     updateProject, showToast, navigate, verifyLocalSave, signOut,
@@ -64,6 +68,7 @@ export default function TopBar() {
   const verifySave = async () => {
     try {
       await verifyLocalSave();
+      await management.verify();
       showToast('Workspace conferido', 'success');
     } catch (error) {
       showToast(error?.message || 'Falha ao conferir salvamento', 'error');
@@ -72,7 +77,9 @@ export default function TopBar() {
 
   const exportBackup = async () => {
     try {
-      exportWorkspaceBackup(state);
+      if (management.status !== 'ready') throw new Error('A gestão ainda não terminou de carregar.');
+      const managementEvents = await loadManagementEventsForBackup(state.auth.workspace.id);
+      exportWorkspaceBackup({ ...state, managementTasks: management.tasks, managementReports: management.reports, managementEvents });
       showToast('Backup exportado', 'success');
     } catch (error) {
       showToast(`Erro ao exportar: ${error.message}`, 'error');

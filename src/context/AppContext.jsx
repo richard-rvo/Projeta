@@ -54,8 +54,8 @@ const initialState = {
     isPlatformAdmin: false,
   },
   activeProjectId: null,
-  activeProjectTab: 'overview',   // 'overview' | 'gantt' | 'kanban' | 'scurve' | 'anomalies'
-  activePage: 'pagePortfolio',    // global page when no project workspace is open
+  activeProjectTab: 'overview',   // 'overview' | 'management' | 'report' | 'gantt' | 'scurve' | 'minutes' | 'anomalies'
+  activePage: 'pageToday',    // global page when no project workspace is open
   theme: 'light',
   toast: null,
   save: {
@@ -67,7 +67,7 @@ const initialState = {
 
   /* Shell: o rail fica em 64px e sobrepõe ao passar o mouse. Fixá-lo
      reserva a largura de verdade no layout. */
-  railPinned: false,
+  railPinned: typeof window !== 'undefined' && Boolean(window.matchMedia?.('(min-width: 900px)').matches),
 
   /* Aviso do link de acesso (hash de erro na abertura), mostrado na tela de login. */
   authNotice: null,
@@ -200,7 +200,7 @@ export function reducer(state, action) {
         ...state,
         auth: { status: 'ready', user: null, workspace: null, error: null, recovery: false, mustSetPassword: false, errorCode: null },
         projects: [], tasks: [], anomalies: [], activeProjectId: null,
-        activePage: 'pagePortfolio',
+        activePage: 'pageToday',
       };
     case ACTIONS.AUTH_SET_ADMIN:
       return { ...state, auth: { ...state.auth, isPlatformAdmin: Boolean(action.payload) } };

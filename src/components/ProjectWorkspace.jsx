@@ -3,7 +3,8 @@ import { AppContext } from '../context/AppContext';
 import { PageScroll } from '../App';
 import PageProjectOverview from '../pages/PageProjectOverview';
 import GanttView from '../views/gantt/GanttView';
-import PageKanban from '../pages/PageKanban';
+import ManagementTasks from '../features/management/ManagementTasks';
+import ManagementReport from '../features/management/ManagementReport';
 import PageSCurve from '../pages/PageSCurve';
 import PageProjectAnomalies from '../pages/PageProjectAnomalies';
 import LazyErrorBoundary from './LazyErrorBoundary';
@@ -28,8 +29,10 @@ export default function ProjectWorkspace() {
   switch (state.activeProjectTab || 'overview') {
     case 'gantt':
       return <GanttView />;
-    case 'kanban':
-      return <PageKanban />;
+    case 'management':
+      return <ManagementTasks />;
+    case 'report':
+      return <ManagementReport />;
     /* Views com ViewBar própria renderizam sem contêiner de rolagem:
        elas administram o próprio scroll abaixo da barra. */
     case 'scurve':

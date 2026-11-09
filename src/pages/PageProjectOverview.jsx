@@ -12,6 +12,7 @@ import {
 import { Calendar, Clock, AlertTriangle, ChevronRight, Flag, ListChecks } from 'lucide-react';
 import { useOpenMinuteActions } from '../features/minutes/useOpenMinuteActions';
 import { isActionOverdue } from '../features/minutes/minuteDoc';
+import { HealthSummary } from '../features/management/PageToday';
 
 /* ═══════════════════════════════════════════════════════════════
    VISÃO GERAL — o estado do projeto em uma tela
@@ -106,11 +107,12 @@ export default function PageProjectOverview() {
 
   return (
     <div className="flex flex-col gap-4">
+      <HealthSummary project={project} />
       <section className="flex flex-wrap items-stretch gap-px overflow-hidden rounded-[10px] border border-line bg-line">
         <Metric label="Progresso real" value={`${metrics.progress}%`} />
         {/* Sem linha de base não existe planejado, e inventar um
             número aqui era o que fazia a saúde do projeto mentir. */}
-        {metrics.hasBaseline ? (
+        {metrics.baselineCoverage === 100 ? (
           <Metric
             label={metrics.deviation >= 0 ? 'Adiantado' : 'Atrasado'}
             value={`${metrics.deviation > 0 ? '+' : ''}${metrics.deviation}%`}

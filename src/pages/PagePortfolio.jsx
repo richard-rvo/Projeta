@@ -12,6 +12,8 @@ import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from '@/components/ui/table';
 import { calculateProjectMetrics } from '../utils/progress';
+import { useManagement } from '../features/management/ManagementContext';
+import { projectHealth } from '../features/management/model';
 import { today, addDays, formatDateLong } from '../utils/schedule';
 import { countByStage, isDueWithin, projectSpan } from '../utils/taskState';
 import {
@@ -38,7 +40,12 @@ const HEALTH_DOT = {
   Atenção: 'bg-sched-at-risk',
   Crítica: 'bg-sched-late',
   'Sem base': 'bg-sched-not-started',
+  good: 'bg-sched-done',
+  attention: 'bg-sched-at-risk',
+  critical: 'bg-sched-late',
+  insufficient: 'bg-sched-not-started',
 };
+const HEALTH_LABEL = { good: 'Em dia', attention: 'Atenção', critical: 'Crítico', insufficient: 'Dados insuficientes' };
 
 /**
  * Portfólio — a fusão de Dashboard e Projetos.
@@ -51,6 +58,7 @@ const HEALTH_DOT = {
  * números grandes em tipografia — número é o dado, o ícone era enfeite.
  */
 export default function PagePortfolio() {
+  const management = useManagement();
   const { state, addProject, updateProject, removeProject, selectProject, showToast } =
     useContext(AppContext);
 
@@ -69,6 +77,7 @@ export default function PagePortfolio() {
       return {
         project: p,
         metrics: calculateProjectMetrics(projTasks),
+        health: management?.status === 'ready' ? projectHealth(p, projTasks, management.tasks.filter((t) => t.projectId === p.id)) : null,
         span: projectSpan(projTasks),
         lateCount: countByStage(projTasks).late,
         taskCount: projTasks.length,
@@ -77,7 +86,7 @@ export default function PagePortfolio() {
         ).length,
       };
     });
-  }, [projects, tasks, anomalies]);
+  }, [projects, tasks, anomalies, management?.status, management?.tasks]);
 
   const visible = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -233,7 +242,7 @@ function MetricsStrip({ summary }) {
 function CardsGrid({ rows, onOpen, onEdit, onDelete }) {
   return (
     <div className="grid grid-cols-[repeat(auto-fill,minmax(320px,1fr))] gap-3">
-      {rows.map(({ project, metrics, span, lateCount, taskCount, openAnomalies }) => (
+      {rows.map(({ project, metrics, health, span, lateCount, taskCount, openAnomalies }) => (
         <article
           key={project.id}
           onClick={() => onOpen(project.id)}
@@ -244,8 +253,8 @@ function CardsGrid({ rows, onOpen, onEdit, onDelete }) {
         >
           <div className="flex items-start gap-2">
             <span
-              className={cn('mt-1.5 size-2 shrink-0 rounded-full', HEALTH_DOT[metrics.health])}
-              title={`Saúde: ${metrics.health}`}
+              className={cn('mt-1.5 size-2 shrink-0 rounded-full', HEALTH_DOT[health?.overall || 'insufficient'])}
+              title={`Saúde: ${health ? HEALTH_LABEL[health.overall] : 'Carregando'}`}
             />
             <h3 className="min-w-0 flex-1 truncate text-read font-semibold tracking-tight text-text-1">
               {project.name}
@@ -306,7 +315,7 @@ function CardsGrid({ rows, onOpen, onEdit, onDelete }) {
                 {metrics.progress}%
               </span>
             </div>
-            <ProgressTrack value={metrics.progress} planned={metrics.planned} />
+            <ProgressTrack value={metrics.progress} planned={metrics.baselineCoverage === 100 ? metrics.planned : null} />
           </div>
 
           <div className="mt-2.5 flex items-center gap-1.5 text-micro text-text-3">
@@ -343,7 +352,7 @@ function ProjectsTable({ rows, onOpen, onEdit, onDelete }) {
           </TableRow>
         </TableHeader>
         <TableBody>
-          {rows.map(({ project, metrics, span, taskCount }) => (
+          {rows.map(({ project, metrics, health, span, taskCount }) => (
             <TableRow
               key={project.id}
               onClick={() => onOpen(project.id)}
@@ -361,13 +370,13 @@ function ProjectsTable({ rows, onOpen, onEdit, onDelete }) {
               </TableCell>
               <TableCell className="px-3">
                 <span className="flex items-center gap-1.5 text-small text-text-2">
-                  <span className={cn('size-2 rounded-full', HEALTH_DOT[metrics.health])} />
-                  {metrics.health}
+                  <span className={cn('size-2 rounded-full', HEALTH_DOT[health?.overall || 'insufficient'])} />
+                  {health ? HEALTH_LABEL[health.overall] : 'Carregando'}
                 </span>
               </TableCell>
               <TableCell className="w-44 px-3">
                 <div className="flex items-center gap-2">
-                  <ProgressTrack value={metrics.progress} planned={metrics.planned} />
+                  <ProgressTrack value={metrics.progress} planned={metrics.baselineCoverage === 100 ? metrics.planned : null} />
                   <span className="w-9 shrink-0 text-right text-small font-semibold tabular-nums text-text-1">
                     {metrics.progress}%
                   </span>

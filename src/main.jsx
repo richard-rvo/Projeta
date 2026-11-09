@@ -2,6 +2,7 @@ import React from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App.jsx';
 import { AppProvider } from './context/AppContext.jsx';
+import { ManagementProvider } from './features/management/ManagementContext.jsx';
 import '@fontsource-variable/inter';
 import './index.css';
 
@@ -10,7 +11,7 @@ const root = createRoot(container);
 root.render(
   <React.StrictMode>
     <AppProvider>
-      <App />
+      <ManagementProvider><App /></ManagementProvider>
     </AppProvider>
   </React.StrictMode>
 );

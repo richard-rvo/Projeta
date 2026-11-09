@@ -5,6 +5,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
   LayoutGrid,
+  CalendarCheck2,
   AlertTriangle,
   FileBarChart,
   Settings,
@@ -17,7 +18,8 @@ import {
 import { PROJECT_VIEWS } from './projectViews';
 
 const NAV_ITEMS = [
-  { id: 'pagePortfolio', icon: LayoutGrid, label: 'Portfólio' },
+  { id: 'pageToday', icon: CalendarCheck2, label: 'Hoje' },
+  { id: 'pagePortfolio', icon: LayoutGrid, label: 'Projetos' },
   { id: 'pageAnomalies', icon: AlertTriangle, label: 'Anomalias', badge: 'anomalies' },
   { id: 'pageReports', icon: FileBarChart, label: 'Relatórios' },
   { id: 'pageSettings', icon: Settings, label: 'Configurações' },

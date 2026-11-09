@@ -62,16 +62,31 @@ presente em [`public/logo-premium.svg`](public/logo-premium.svg).
 Resume o estado do projeto com métricas, período, próximas entregas, próximos
 marcos, anomalias abertas e Curva S.
 
-### Quadro e tarefas
+### Gestão diária
 
-O Quadro apresenta as tarefas por status e permite arrastá-las entre colunas.
-Ao mover uma tarefa para Concluída, o progresso é atualizado para 100%.
+- `Hoje` reúne pendências de 3–5 projetos, prazos próximos e retornos aguardados.
+- Tarefas de gestão ficam em base separada do Gantt, com Lista, Kanban, descrição,
+  prioridade, checklist, prazo, retorno e histórico. Concluí-las não altera o
+  avanço do cronograma.
+- Saúde do projeto combina sinais explicáveis de Cronograma e Gestão. Linha de
+  base incompleta aparece como dados insuficientes; cadência de revisão pode
+  ser diária ou semanal.
+- O Report do projeto tem prévia editável, impressão/PDF e versões publicadas
+  imutáveis. Na Fase 01, os indicadores refletem o estado atual na data da
+  publicação; histórico por data de corte está no roadmap da Fase 02.
+
+Detalhes de UX: [`docs/ux/UX_SPEC.md`](docs/ux/UX_SPEC.md).
 
 ### Curva S
 
 Compara o progresso planejado e realizado ao longo do tempo, ponderado pela
 duração das tarefas. Permite escolher o período, visualizar indicadores e
 exportar os pontos em CSV.
+
+### Roadmap Fase 02
+
+Evolução do Gantt e interoperabilidade com MS Project, snapshots históricos
+de avanço para curva S por data de corte, recursos e anexos de tarefas de gestão.
 
 ### Anomalias
 

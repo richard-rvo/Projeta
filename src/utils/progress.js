@@ -134,9 +134,9 @@ export function calculateProjectMetrics(projectTasks) {
   const earnedPct = budget > 0 ? Math.round(earnedValue / budget) : 0;
   const deviation = earnedPct - planned;
 
-  let health = 'Boa';
-  if (deviation < -15) health = 'Crítica';
-  else if (deviation < -5) health = 'Atenção';
+  let health = baselineCoverage < 100 ? 'Sem base' : 'Boa';
+  if (baselineCoverage === 100 && deviation < -15) health = 'Crítica';
+  else if (baselineCoverage === 100 && deviation < -5) health = 'Atenção';
 
   return {
     progress, earned: earnedPct, planned, deviation,

@@ -47,6 +47,14 @@ que precisem da Admin Auth API devem ser feitos em uma Edge Function.
 | `anomalies` | `viewer`+ | `editor`+ |
 | `meeting_minutes` | `viewer`+ | `editor`+ (preferencialmente pela RPC `save_meeting_minute`) |
 | `meeting_actions` | `viewer`+ | nenhuma direta; só pela RPC de salvamento |
+| `management_tasks` | `viewer`+ | `editor`+; independente de `tasks` do Gantt |
+| `management_task_events` | `viewer`+ | `editor`+ insere somente notas; mudanças são registradas por trigger |
+| `management_reports` | `viewer`+ | `editor`+ publica pela RPC; sem update/delete do cliente |
+
+As tabelas de gestão entram pela migração
+`20261118050000_management_phase_one.sql`. `publish_management_report` atribui
+versão sob bloqueio da linha do projeto. Aplicar a migração em staging e validar
+RLS/autenticação antes de produção; o build local não cria as tabelas remotas.
 
 ## Limites de dados e de plano
 

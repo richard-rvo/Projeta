@@ -128,20 +128,20 @@ export default function PageReports() {
                   <Kpi label="Progresso real" value={`${metrics.progress}%`} />
                   <Kpi
                     label="Planejado"
-                    value={metrics.hasBaseline ? `${metrics.planned}%` : '—'}
+                    value={metrics.baselineCoverage === 100 ? `${metrics.planned}%` : '—'}
                   />
                   <Kpi
                     label="Desvio"
-                    value={metrics.hasBaseline
+                    value={metrics.baselineCoverage === 100
                       ? `${metrics.deviation > 0 ? '+' : ''}${metrics.deviation}%`
                       : '—'}
-                    tone={metrics.hasBaseline && metrics.deviation < 0 ? '#b4331f' : '#1d7a4c'}
+                    tone={metrics.baselineCoverage === 100 && metrics.deviation < 0 ? '#b4331f' : '#1d7a4c'}
                   />
                   <Kpi label="Tarefas" value={`${done}/${projTasks.length}`} />
                   <Kpi label="Atrasadas" value={late} tone={late ? '#b4331f' : undefined} />
                 </div>
                 <p className="mt-3 text-[11px] leading-relaxed text-[#444]">
-                  {metrics.hasBaseline ? (
+                  {metrics.baselineCoverage === 100 ? (
                     <>
                       Saúde do projeto: <strong>{metrics.health}</strong>.{' '}
                       {metrics.deviation < 0
@@ -150,8 +150,8 @@ export default function PageReports() {
                     </>
                   ) : (
                     <>
-                      Sem linha de base gravada, não há planejado contra o que
-                      comparar — o desvio e a saúde ficam indisponíveis. Grave uma
+                      Sem linha de base completa, não há planejado confiável contra o que
+                      comparar — o desvio e a saúde ficam indisponíveis. Complete a
                       linha de base no Gantt para que este relatório passe a
                       medir progresso contra plano.
                     </>

@@ -103,6 +103,8 @@ export function projectToRow(project, workspaceId) {
     metadata: {
       createdAt: project.createdAt,
       ...(project.metadata || {}),
+      updateCadence: project.updateCadence || 'weekly',
+      lastReviewedAt: project.lastReviewedAt || null,
     },
   };
 }
@@ -281,13 +283,16 @@ export async function verifyWorkspaceData(workspaceId, expected) {
   return true;
 }
 
-export function exportWorkspaceBackup({ projects, tasks, anomalies }) {
+export function exportWorkspaceBackup({ projects, tasks, anomalies, managementTasks = [], managementReports = [], managementEvents = [] }) {
   const data = {
     projects,
     tasks,
     anomalies: anomalies.map(({ photos: _photos, ...anomaly }) => anomaly),
+    managementTasks,
+    managementReports,
+    managementEvents,
     exportedAt: new Date().toISOString(),
-    version: 6,
+    version: 7,
   };
   const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
   const url = URL.createObjectURL(blob);

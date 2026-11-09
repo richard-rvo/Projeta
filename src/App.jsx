@@ -15,6 +15,8 @@ import PublicLanding from './pages/PublicLanding';
 import AuthPage from './pages/AuthPage';
 import LazyErrorBoundary from './components/LazyErrorBoundary';
 import WorkspaceLoadError from './components/shell/WorkspaceLoadError';
+import PageToday from './features/management/PageToday';
+import { ManagementTaskSheet } from './features/management/ManagementTasks';
 import AccessRevoked from './components/shell/AccessRevoked';
 
 const PageAdmin = React.lazy(() => import('./features/admin/PageAdmin'));
@@ -71,6 +73,8 @@ function App() {
 
   const renderPage = () => {
     switch (state.activePage) {
+      case 'pageToday':
+        return <PageToday />;
       case 'pageProjectWorkspace':
         return <ProjectWorkspace />;
       case 'pageAnomalies':
@@ -100,6 +104,7 @@ function App() {
         <main className="min-h-0 flex-1 overflow-hidden">{renderPage()}</main>
       </div>
       <TaskInspectorDrawer />
+      <ManagementTaskSheet />
       <CommandPalette />
       <Toast />
     </div>
