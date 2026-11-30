@@ -72,6 +72,10 @@ Cada um tem variante `-soft` para fundo de pílula. O token de fim de semana é 
 
 ### Marca
 
+Guia e arquivos da marca: [`brand-design/`](brand-design/README.md). O símbolo é um
+**P grafite sobre uma barra de cronograma laranja** (corrigido em 30/11/2026: a
+versão anterior desenhava um D).
+
 A marca é o **laranja `#FF6A00`** (`--brand`; `#FF8A3D` no tema escuro) com o
 **grafite `#1A1A1A`** do logo. Tokens: `--brand`, `--brand-hover`, `--brand-soft`
 e `--brand-gradient`. Permitidos em **quatro** lugares e mais nenhum:
@@ -105,8 +109,8 @@ para passar 4,5:1 sobre `--surface-0`.
 
 ### Decisões aprovadas (04/11/2026)
 
-- **Archivo** para títulos e números de KPI, com Inter no corpo. Aprovada, mas
-  **ainda não implementada**: entra na Fase 3 (hoje o produto usa só Inter).
+- **Archivo** para títulos e números de KPI, com Inter no corpo. Auto-hospedada
+  (`@fontsource-variable/archivo`); hoje usada na landing (`.landing-display`).
 - **Sinal do desvio**: `Realizado − Planejado`, em pontos percentuais. Um desvio
   de −3 p.p. significa três pontos atrás do planejado.
 
