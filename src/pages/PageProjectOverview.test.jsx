@@ -30,7 +30,10 @@ const act_ = (n, dueDate, extra = {}) => ({
   id: `a${n}`, minuteId: `m${n}`, description: `Ação ${n}`, ownerName: 'Ana', dueDate, status: 'aberta', taskId: null, ...extra,
 })
 
-async function render(actions, { tasks = [] } = {}) {
+// Um projeto com cronograma: sem atividades o Resumo mostra os primeiros passos.
+const BASE_TASK = { id: 't0', projectId: 'p1', name: 'Mobilização', startDate: '2026-11-01', endDate: '2026-11-05', progress: 0, indentLevel: 0, order: 0 }
+
+async function render(actions, { tasks = [BASE_TASK] } = {}) {
   listProjectActions.mockResolvedValue(actions)
   const ctx = {
     state: {
@@ -62,7 +65,7 @@ describe('cartão Ações abertas', () => {
       ['Ação 3', 'Ação 4', 'Ação 5', 'Ação 2', 'Ação 6', 'Ação 7'])
     expect(rows[0].textContent).toContain('Atrasada')
     expect(rows[1].textContent).not.toContain('Atrasada')
-    expect(rows[0].querySelector('.text-sched-late')).toBeTruthy()
+    expect(rows[0].querySelector('.text-sched-late-ink')).toBeTruthy()
   })
 
   it('vazio mostra mensagem', async () => {
@@ -104,7 +107,7 @@ describe('cartão Ações abertas', () => {
     root = createRoot(container)
     const showToast = vi.fn()
     const ctx = {
-      state: { activeProjectId: 'p1', projects: [{ id: 'p1', name: 'Obra' }], tasks: [], anomalies: [], auth: {} },
+      state: { activeProjectId: 'p1', projects: [{ id: 'p1', name: 'Obra' }], tasks: [BASE_TASK], anomalies: [], auth: {} },
       setProjectTab: vi.fn(), openTaskInspector: vi.fn(), openMinuteFromOverview: vi.fn(), showToast,
     }
     await run(() => root.render(<AppContext.Provider value={ctx}><PageProjectOverview /></AppContext.Provider>))

@@ -139,7 +139,7 @@ export default function ProjectDialog({ open, onOpenChange, project, onSave }) {
           </Field>
 
           {error && (
-            <p role="alert" className="text-small font-medium text-sched-late">
+            <p role="alert" className="text-small font-medium text-sched-late-ink">
               {error}
             </p>
           )}
@@ -163,7 +163,7 @@ function Field({ label, required, children }) {
     <label className="flex flex-col gap-1.5">
       <span className="text-micro font-medium uppercase tracking-wide text-text-3">
         {label}
-        {required && <span className="ml-0.5 text-sched-late">*</span>}
+        {required && <span className="ml-0.5 text-sched-late-ink">*</span>}
       </span>
       {children}
     </label>

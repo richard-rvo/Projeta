@@ -54,7 +54,7 @@ const initialState = {
     isPlatformAdmin: false,
   },
   activeProjectId: null,
-  activeProjectTab: 'overview',   // 'overview' | 'management' | 'report' | 'gantt' | 'scurve' | 'minutes' | 'anomalies'
+  activeProjectTab: 'gantt',   // 'gantt' | 'overview' | 'scurve' | 'anomalies' | 'management' | 'minutes' | 'report'
   activePage: 'pageToday',    // global page when no project workspace is open
   theme: 'light',
   toast: null,
@@ -106,6 +106,7 @@ export const ACTIONS = {
   SET_ACTIVE_PAGE: 'SET_ACTIVE_PAGE',
   SET_ACTIVE_PROJECT: 'SET_ACTIVE_PROJECT',
   SET_ACTIVE_PROJECT_TAB: 'SET_ACTIVE_PROJECT_TAB',
+  SET_ROUTE: 'SET_ROUTE',
   SET_THEME: 'SET_THEME',
   SET_TOAST: 'SET_TOAST',
   TOGGLE_RAIL_PINNED: 'TOGGLE_RAIL_PINNED',
@@ -226,11 +227,13 @@ export function reducer(state, action) {
       return {
         ...state,
         activeProjectId: action.payload,
-        activeProjectTab: 'overview',
+        activeProjectTab: 'gantt',
         activePage: action.payload ? 'pageProjectWorkspace' : 'pagePortfolio',
       };
     case ACTIONS.SET_ACTIVE_PROJECT_TAB:
       return { ...state, activeProjectTab: action.payload };
+    case ACTIONS.SET_ROUTE:
+      return { ...state, ...action.payload };
     case ACTIONS.SET_THEME:
       return { ...state, theme: action.payload };
     case ACTIONS.SET_TOAST:
@@ -685,6 +688,10 @@ export function AppProvider({ children }) {
     dispatch({ type: ACTIONS.SET_ACTIVE_PROJECT_TAB, payload: tab });
   }, []);
 
+  const applyRoute = useCallback((route) => {
+    dispatch({ type: ACTIONS.SET_ROUTE, payload: route });
+  }, []);
+
   const openMinuteFromOverview = useCallback((minuteId) => {
     dispatch({ type: ACTIONS.OPEN_MINUTE, payload: minuteId });
   }, []);
@@ -774,6 +781,7 @@ export function AppProvider({ children }) {
     navigate,
     selectProject,
     setProjectTab,
+    applyRoute,
     openMinuteFromOverview,
     clearFocusMinute,
     showToast,

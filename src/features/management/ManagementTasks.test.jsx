@@ -6,6 +6,10 @@ import { AppContext } from '../../context/AppContext';
 import { ManagementContext } from './ManagementContext';
 import ManagementTasks from './ManagementTasks';
 
+vi.mock('../minutes/useOpenMinuteActions', () => ({
+  useOpenMinuteActions: () => ({ actions: [], loading: false, busy: new Set(), complete: vi.fn() }),
+}));
+
 beforeAll(() => { globalThis.IS_REACT_ACT_ENVIRONMENT = true; });
 let root;
 let container;
@@ -24,7 +28,7 @@ describe('tarefas de gestão', () => {
         }}><ManagementTasks /></ManagementContext.Provider>
       </AppContext.Provider>
     ));
-    const kanbanButton = [...container.querySelectorAll('button')].find((b) => b.textContent === 'Kanban');
+    const kanbanButton = [...container.querySelectorAll('button')].find((b) => b.textContent === 'Quadro');
     await act(async () => kanbanButton.click());
     const taskButton = [...container.querySelectorAll('button')].find((b) => b.textContent.includes('Cobrar fornecedor'));
     const doingColumn = [...container.querySelectorAll('section')].find((s) => s.textContent.includes('Em andamento'));

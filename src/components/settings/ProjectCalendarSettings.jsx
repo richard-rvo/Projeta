@@ -119,14 +119,14 @@ export default function ProjectCalendarSettings({ project, tasks = [], onChange,
         <div className="flex items-start justify-between gap-4">
           <div>
             <div className="flex items-center gap-2">
-              <CalendarDays size={18} className="text-brand" />
+              <CalendarDays size={18} className="text-brand-ink" />
               <h2 className="text-lg font-semibold tracking-tight text-text-1">Calendário do projeto</h2>
             </div>
             <p className="mt-1 max-w-2xl text-small leading-relaxed text-text-2">
               Organize a jornada que governa o Gantt. A duração em horas permanece em horas; dias usam a carga útil deste calendário.
             </p>
           </div>
-          <span className="shrink-0 rounded-full bg-brand-soft px-2.5 py-1 text-micro font-medium text-brand">{hoursPerDay}h/dia</span>
+          <span className="shrink-0 rounded-full bg-brand-soft px-2.5 py-1 text-micro font-medium text-brand-ink">{hoursPerDay}h/dia</span>
         </div>
       </section>
 
@@ -177,7 +177,7 @@ export default function ProjectCalendarSettings({ project, tasks = [], onChange,
           </SettingBlock>
           <SettingBlock title="Dias úteis" description="O motor não agenda tarefas fora destes dias.">
             <div className="flex gap-1.5">
-              {WEEKDAYS.map((day) => <button key={day.id} type="button" title={day.full} onClick={() => toggleWeekday(day.id)} className={`size-8 rounded-[6px] text-micro font-semibold ${calendar.workdays.includes(day.id) ? 'bg-brand-soft text-brand' : 'bg-surface-3 text-text-3'}`}>{day.label}</button>)}
+              {WEEKDAYS.map((day) => <button key={day.id} type="button" title={day.full} onClick={() => toggleWeekday(day.id)} className={`size-8 rounded-[6px] text-micro font-semibold ${calendar.workdays.includes(day.id) ? 'bg-brand-soft text-brand-ink' : 'bg-surface-3 text-text-3'}`}>{day.label}</button>)}
             </div>
           </SettingBlock>
         </div>
@@ -196,7 +196,7 @@ export default function ProjectCalendarSettings({ project, tasks = [], onChange,
 
         <SettingBlock title={`Feriados (${calendar.holidays.length})`} description="Feriados bloqueiam o agendamento em todos os turnos deste calendário." className="mt-5">
           <div className="max-w-xl">
-            {calendar.holidays.length > 0 && <ul className="mb-3 divide-y divide-line rounded-[6px] border border-line">{calendar.holidays.map((holiday) => <li key={holiday} className="flex items-center gap-2 px-3 py-2"><span className="flex-1 text-small text-text-1">{formatDateLong(holiday)}</span><button type="button" onClick={() => patchCalendar({ holidays: calendar.holidays.filter((item) => item !== holiday) })} className="text-text-3 hover:text-sched-late" title="Remover feriado"><X size={14} /></button></li>)}</ul>}
+            {calendar.holidays.length > 0 && <ul className="mb-3 divide-y divide-line rounded-[6px] border border-line">{calendar.holidays.map((holiday) => <li key={holiday} className="flex items-center gap-2 px-3 py-2"><span className="flex-1 text-small text-text-1">{formatDateLong(holiday)}</span><button type="button" onClick={() => patchCalendar({ holidays: calendar.holidays.filter((item) => item !== holiday) })} className="text-text-3 hover:text-sched-late-ink" title="Remover feriado"><X size={14} /></button></li>)}</ul>}
             <div className="flex items-center gap-2"><input type="date" value={newHoliday} onChange={(event) => setNewHoliday(event.target.value)} onKeyDown={(event) => event.key === 'Enter' && addHoliday()} className="h-9 rounded-[6px] border border-line bg-surface-0 px-2 text-small text-text-1" /><Button type="button" variant="outline" size="sm" disabled={!isValidISODate(newHoliday)} onClick={addHoliday}><Plus data-icon="inline-start" size={14} /> Adicionar feriado</Button></div>
           </div>
         </SettingBlock>

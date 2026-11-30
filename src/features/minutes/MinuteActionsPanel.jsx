@@ -48,7 +48,7 @@ function ActionRow({ action, overdue, onCreateTask, onViewTask, onStatusChange }
       <p className="flex flex-wrap items-center gap-x-2 text-micro text-text-3">
         <span>{action.ownerName || 'Sem responsável'}</span>
         {action.dueDate && (
-          <span className={cn('tabular-nums', overdue && 'font-semibold text-sched-late')}>
+          <span className={cn('tabular-nums', overdue && 'font-semibold text-sched-late-ink')}>
             {formatDateShort(action.dueDate)}
             {overdue && <span> · Atrasada</span>}
           </span>

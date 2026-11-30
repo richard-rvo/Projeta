@@ -20,6 +20,7 @@ import { formatDuration } from '../utils/duration';
 import { formatDatetime } from '../components/anomalies/anomalyConfig';
 import { countByStage, stageLabel, isLate, lateDays } from '../utils/taskState';
 import { Printer, FileBarChart } from 'lucide-react';
+import { plural } from '../utils/plural';
 
 /* ═══════════════════════════════════════════════════════════════
    RELATÓRIOS — pré-visualização A4 real
@@ -156,8 +157,8 @@ export default function PageReports() {
                       medir progresso contra plano.
                     </>
                   )}
-                  {late > 0 && ` ${late} tarefa(s) além do término.`}
-                  {openAnomalies > 0 && ` ${openAnomalies} anomalia(s) em aberto.`}
+                  {late > 0 && ` ${plural(late, 'tarefa', 'tarefas')} além do término.`}
+                  {openAnomalies > 0 && ` ${plural(openAnomalies, 'anomalia', 'anomalias')} em aberto.`}
                 </p>
               </Section>
 

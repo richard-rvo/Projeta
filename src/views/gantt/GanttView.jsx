@@ -52,6 +52,7 @@ import GanttColumnMenu from './GanttColumnMenu';
 import GanttGroupRow from './GanttGroupRow';
 import GanttMinimap from './GanttMinimap';
 import { useGanttRows, EMPTY_FILTERS } from './useGanttFilters';
+import { plural } from '../../utils/plural';
 
 const EMPTY_SET = new Set();
 const PRINT_TIMELINE_TARGET_W = {
@@ -957,7 +958,7 @@ export default function GanttView() {
     const updates = [...updatesById.values()];
     if (updates.length) await saveTasks(updates, 'Vincular tarefas');
 
-    if (created) showToast(`${created} vínculo(s) criado(s).`, 'success');
+    if (created) showToast(`${plural(created, 'vínculo criado', 'vínculos criados')}.`, 'success');
     if (skipped) {
       showToast('Alguns vínculos foram ignorados para evitar dependência circular.', 'error');
     }
@@ -995,7 +996,7 @@ export default function GanttView() {
     }
 
     await saveTasks([...updatesById.values()], 'Remover vínculos entre tarefas');
-    showToast(`${removed} vínculo(s) removido(s) da seleção.`, 'success');
+    showToast(`${plural(removed, 'vínculo removido', 'vínculos removidos')} da seleção.`, 'success');
   }, [applyAutoScheduling, saveTasks, selectedTasksInOrder, showToast, tasks]);
 
   /* ── Splitter ───────────────────────────────────────────────── */
@@ -1062,19 +1063,19 @@ export default function GanttView() {
 
     setConfirmAction({
       title: scope === 'selection' ? 'Gravar da seleção' : 'Gravar do projeto',
-      message: `Grava as datas atuais como linha de base de ${updates.length} tarefa(s), `
+      message: `Grava as datas atuais como linha de base de ${plural(updates.length, 'tarefa', 'tarefas')}, `
         + 'substituindo a anterior. ⌘Z desfaz.',
       onConfirm: async () => {
         await saveTasks(updates, 'Gravar linha de base');
         setShowBaseline(true);
-        showToast(`Linha de base gravada em ${updates.length} tarefa(s)`, 'success');
+        showToast(`Linha de base gravada em ${plural(updates.length, 'tarefa', 'tarefas')}`, 'success');
       },
     });
   };
 
   const clearBaseline = () => setConfirmAction({
     title: 'Limpar linha de base',
-    message: `Remove a linha de base de ${baselineCount} tarefa(s). `
+    message: `Remove a linha de base de ${plural(baselineCount, 'tarefa', 'tarefas')}. `
       + 'A Curva S e o desvio voltam a ficar indisponíveis. ⌘Z desfaz.',
     onConfirm: async () => {
       const updates = tasks
@@ -1205,7 +1206,7 @@ export default function GanttView() {
     const targets = targetTasks();
     if (!targets.length) return;
     clipboardRef.current = targets.map((t) => ({ ...t }));
-    showToast(`${targets.length} tarefa(s) copiada(s)`, 'info');
+    showToast(`${plural(targets.length, 'tarefa copiada', 'tarefas copiadas')}`, 'info');
   }, [targetTasks, showToast]);
 
   const pasteTasks = useCallback(async (source) => {
@@ -1423,18 +1424,18 @@ export default function GanttView() {
                 setFilters({ ...EMPTY_FILTERS, text: '' });
                 setSelectedIds(new Set(analysis.cycles));
               }}
-              className="flex items-center gap-2 text-left text-small font-medium text-sched-late"
+              className="flex items-center gap-2 text-left text-small font-medium text-sched-late-ink"
             >
               <AlertCircle size={14} strokeWidth={2} />
-              {analysis.cycles.length} tarefa(s) em dependência circular — o
+              {plural(analysis.cycles.length, 'tarefa', 'tarefas')} em dependência circular — o
               cronograma não pode ser calculado até que o laço seja desfeito.
               <span className="underline underline-offset-2">Selecionar</span>
             </button>
           )}
           {analysis.deadlineIds.size > 0 && (
-            <span className="flex items-center gap-2 text-small text-sched-late">
+            <span className="flex items-center gap-2 text-small text-sched-late-ink">
               <AlertCircle size={14} strokeWidth={2} />
-              {analysis.deadlineIds.size} tarefa(s) terminam depois do prazo
+              {analysis.deadlineIds.size === 1 ? '1 tarefa termina' : `${analysis.deadlineIds.size} tarefas terminam`} depois do prazo
               definido na restrição.
             </span>
           )}

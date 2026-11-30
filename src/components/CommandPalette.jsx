@@ -22,7 +22,6 @@ import {
 const NAV_COMMANDS = [
   { id: 'pageToday', label: 'Hoje', icon: LayoutGrid },
   { id: 'pagePortfolio', label: 'Projetos', icon: Folder },
-  { id: 'pageAnomalies', label: 'Central de Anomalias', icon: AlertTriangle },
   { id: 'pageReports', label: 'Relatórios', icon: FileBarChart },
   { id: 'pageSettings', label: 'Configurações', icon: Settings },
 ];

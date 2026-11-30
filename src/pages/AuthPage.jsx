@@ -56,7 +56,7 @@ export default function AuthPage({ mode = 'login', notice = '', onModeChange, on
             <ArrowLeft />
             Voltar para a página inicial
           </button>
-          <p className="text-micro font-semibold uppercase tracking-[0.25em] text-brand">PROJETA / ACCESS</p>
+          <p className="text-micro font-semibold uppercase tracking-[0.25em] text-brand-ink">PROJETA / ACCESS</p>
           <h1 className="mt-5 text-6xl font-semibold leading-[0.95] tracking-[-0.05em]">Seu cronograma merece uma fonte única.</h1>
           <p className="mt-7 max-w-md text-base leading-7 text-text-2">Entre no workspace para organizar projetos, calendário e equipe em uma única visão operacional.</p>
         </section>
@@ -72,7 +72,7 @@ export default function AuthPage({ mode = 'login', notice = '', onModeChange, on
             </button>
           </div>
 
-          <p className="text-micro font-semibold uppercase tracking-[0.22em] text-brand">{isInvite ? 'Convite aceito' : isForgot || isReset ? 'Recuperação de acesso' : 'Acesso seguro'}</p>
+          <p className="text-micro font-semibold uppercase tracking-[0.22em] text-brand-ink">{isInvite ? 'Convite aceito' : isForgot || isReset ? 'Recuperação de acesso' : 'Acesso seguro'}</p>
           <h2 className="mt-3 text-3xl font-semibold tracking-[-0.03em]">{isInvite ? 'Bem-vindo ao Projeta — defina sua senha' : isForgot ? 'Esqueci minha senha' : isReset ? 'Nova senha' : 'Bem-vindo de volta'}</h2>
           <p className="mt-2 text-sm leading-6 text-text-2">{isInvite ? 'Escolha a senha que você usará para entrar no Projeta.' : isForgot ? 'Informe seu e-mail para receber um link de redefinição.' : isReset ? 'Escolha uma nova senha para acessar sua conta.' : 'Acesse seus projetos e continue de onde parou.'}</p>
 
@@ -97,7 +97,7 @@ export default function AuthPage({ mode = 'login', notice = '', onModeChange, on
             )}
 
             {!isForgot && !isReset && (
-              <button type="button" onClick={() => goTo('forgot')} className="-mt-2 self-start text-xs font-medium text-brand hover:text-brand-hover">
+              <button type="button" onClick={() => goTo('forgot')} className="-mt-2 self-start text-xs font-medium text-brand-ink hover:text-brand-hover">
                 Esqueci minha senha
               </button>
             )}
@@ -109,8 +109,8 @@ export default function AuthPage({ mode = 'login', notice = '', onModeChange, on
               </label>
             )}
 
-            {error && <p role="alert" className="rounded-[var(--radius-control)] border border-sched-late/30 bg-sched-late-soft px-3 py-2 text-xs text-sched-late">{error}</p>}
-            {message && <p role="status" className="rounded-[var(--radius-control)] border border-brand/30 bg-brand-soft px-3 py-2 text-xs text-brand">{message}</p>}
+            {error && <p role="alert" className="rounded-[var(--radius-control)] border border-sched-late/30 bg-sched-late-soft px-3 py-2 text-xs text-sched-late-ink">{error}</p>}
+            {message && <p role="status" className="rounded-[var(--radius-control)] border border-brand/30 bg-brand-soft px-3 py-2 text-xs text-brand-ink">{message}</p>}
 
             <Button type="submit" disabled={busy} className="mt-2 h-11">
               {busy ? 'Aguarde...' : isForgot ? 'Enviar link' : isInvite ? 'Definir senha e entrar' : isReset ? 'Salvar nova senha' : 'Entrar'}
@@ -121,7 +121,7 @@ export default function AuthPage({ mode = 'login', notice = '', onModeChange, on
           {!isReset && (
             <p className="mt-6 text-center text-xs text-text-3">
               {isForgot ? (
-                <>Lembrou a senha?{' '}<button type="button" onClick={() => goTo('login')} className="font-medium text-brand hover:text-brand-hover">Entrar</button></>
+                <>Lembrou a senha?{' '}<button type="button" onClick={() => goTo('login')} className="font-medium text-brand-ink hover:text-brand-hover">Entrar</button></>
               ) : 'O acesso ao Projeta é feito por convite.'}
             </p>
           )}

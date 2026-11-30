@@ -35,6 +35,8 @@ export function dueSoon(task, cutoff = localDate(), days = 7) {
   return task.dueDate >= cutoff && task.dueDate <= localDate(end);
 }
 
+const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+
 export function projectHealth(project, scheduleTasks, managementTasks, cutoff = localDate()) {
   const metric = calculateProjectMetrics(scheduleTasks);
   const leafTasks = leaves(scheduleTasks);
@@ -53,20 +55,28 @@ export function projectHealth(project, scheduleTasks, managementTasks, cutoff = 
   const followUps = active.filter((task) => task.status === 'waiting' && task.followUpDate && task.followUpDate <= cutoff);
   const managementStatus = highOverdue.length ? 'critical' : overdue.length || followUps.length ? 'attention' : managementTasks.length ? 'good' : 'insufficient';
   const managementReasons = [
-    ...(!managementTasks.length ? ['Nenhuma tarefa de gestão cadastrada.'] : []),
-    `${overdue.length} tarefa(s) de gestão atrasada(s).`,
+    ...(!managementTasks.length ? ['Nenhuma ação registrada.'] : []),
+    ...(overdue.length ? [`${plural(overdue.length, 'ação atrasada', 'ações atrasadas')}.`] : managementTasks.length ? ['Nenhuma ação atrasada.'] : []),
     ...(highOverdue.length ? [`${highOverdue.length} de prioridade alta.`] : []),
-    ...(followUps.length ? [`${followUps.length} retorno(s) pendente(s).`] : []),
+    ...(followUps.length ? [`${plural(followUps.length, 'retorno pendente', 'retornos pendentes')}.`] : []),
   ];
   const cadence = project.updateCadence === 'daily' ? 1 : 7;
   const reviewed = project.lastReviewedAt?.slice(0, 10);
   const stale = !reviewed || Math.floor((new Date(`${cutoff}T12:00:00`) - new Date(`${reviewed}T12:00:00`)) / 86400000) > cadence;
   if (stale) managementReasons.push(`Atualização ${reviewed ? 'antiga' : 'ainda não registrada'} (cadência ${cadence === 1 ? 'diária' : 'semanal'}).`);
+  // Revisão atrasada só é alarme quando existe algo para revisar: um
+  // projeto vazio está "sem dados", não "em atenção".
+  const hasContent = leafTasks.length > 0 || managementTasks.length > 0;
   const overall = scheduleStatus === 'critical' || managementStatus === 'critical' ? 'critical'
-    : scheduleStatus === 'attention' || managementStatus === 'attention' || stale ? 'attention'
+    : scheduleStatus === 'attention' || managementStatus === 'attention' || (stale && hasContent) ? 'attention'
       : scheduleStatus === 'insufficient' || managementStatus === 'insufficient' ? 'insufficient' : 'good';
+  const nextStep = !leafTasks.length ? { label: 'Monte o cronograma', tab: 'gantt' }
+    : metric.baselineCoverage < 100 ? { label: 'Grave a linha de base', tab: 'gantt' }
+      : overdue.length || followUps.length ? { label: 'Trate as ações pendentes', tab: 'management' }
+        : stale ? { label: 'Registre a revisão', tab: null }
+          : null;
   return {
-    overall, schedule: { status: scheduleStatus, reasons: scheduleReasons, metrics: metric },
+    overall, nextStep, schedule: { status: scheduleStatus, reasons: scheduleReasons, metrics: metric },
     management: { status: managementStatus, reasons: managementReasons, overdue: overdue.length, followUps: followUps.length, stale },
   };
 }

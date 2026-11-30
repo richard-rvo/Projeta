@@ -9,6 +9,7 @@ import {
   viewStart, viewEnd, viewProgress, stageOf, isLate,
 } from '../../utils/taskState';
 import { STAGE_MODIFIER } from './ganttConfig';
+import { plural } from '../../utils/plural';
 
 /* ═══════════════════════════════════════════════════════════════
    Uma linha do Gantt = células da planilha + barra, no MESMO
@@ -208,7 +209,7 @@ export default function GanttRow({ task, index, rowNumber, ctx }) {
               left: layout.xOf(endDate, task) + (layout.subday ? 0 : layout.dayWidth),
               width: slackDays * layout.dayWidth,
             }}
-            title={'Folga total: ' + slackDays + ' dia(s) úteis'}
+            title={'Folga total: ' + plural(slackDays, 'dia útil', 'dias úteis')}
           />
         )}
 

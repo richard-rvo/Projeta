@@ -33,3 +33,12 @@ describe('gestão solo', () => {
     expect(health.overall).toBe('insufficient');
   });
 });
+
+describe('saúde de projeto vazio', () => {
+  it('projeto sem cronograma nem ações é "sem dados", não "atenção"', () => {
+    const health = projectHealth({ updateCadence: 'weekly' }, [], [], '2026-11-30');
+    expect(health.overall).toBe('insufficient');
+    expect(health.nextStep).toEqual({ label: 'Monte o cronograma', tab: 'gantt' });
+    expect(health.management.reasons.join(' ')).not.toMatch(/\(s\)/);
+  });
+});

@@ -16,6 +16,7 @@ import {
   SEVERITY_OPTIONS, SEVERITY_DOT,
   STATUS_OPTIONS, EMPTY_ANOMALY, formatDatetime,
 } from './anomalyConfig';
+import { plural } from '../../utils/plural';
 
 const SEVERITY_VARIANT = {
   baixa: 'onTrack', média: 'atRisk', alta: 'late', crítica: 'critical',
@@ -101,7 +102,7 @@ export default function AnomalyBoard({
 
         <span className="ml-1 text-micro tabular-nums text-text-3">
           {filtered.length} de {anomalies.length}
-          {openCount > 0 && <span className="ml-2 text-sched-late">{openCount} aberta(s)</span>}
+          {openCount > 0 && <span className="ml-2 text-sched-late-ink">{plural(openCount, 'aberta', 'abertas')}</span>}
         </span>
 
         <div className="ml-auto" />

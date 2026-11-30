@@ -19,7 +19,7 @@ const SAVE_LABEL = { pending: 'Salvando…', saving: 'Salvando…', saved: 'Salv
 function SaveIndicator({ status, onRetry }) {
   if (status === 'error') {
     return (
-      <button type="button" onClick={onRetry} className="shrink-0 text-small font-medium text-sched-late">
+      <button type="button" onClick={onRetry} className="shrink-0 text-small font-medium text-sched-late-ink">
         Erro ao salvar — tentar de novo
       </button>
     )
@@ -125,7 +125,7 @@ export default function PageMinutes() {
         <SaveIndicator status={saveStatus} onRetry={retrySave} />
         <NewMinuteMenu onCreate={create} />
       </ViewBar>
-      {error && <p role="alert" className="border-b border-line px-4 py-2 text-small text-sched-late">{error}</p>}
+      {error && <p role="alert" className="border-b border-line px-4 py-2 text-small text-sched-late-ink">{error}</p>}
 
       {noMinutes && loading ? (
         <p role="status" className="p-6 text-small text-text-3">Carregando atas…</p>
