@@ -52,7 +52,7 @@ export default function PageSettings() {
                 className={cn(
                   'flex w-full items-center gap-2.5 rounded-[6px] px-2.5 py-2 text-left text-body transition-colors',
                   section === s.id
-                    ? 'bg-brand-soft font-medium text-brand'
+                    ? 'bg-brand-soft font-medium text-brand-ink'
                     : 'text-text-2 hover:bg-surface-2 hover:text-text-1'
                 )}
               >
@@ -183,7 +183,7 @@ function Panel({ title, hint, tone, children }) {
     >
       <h2 className={cn(
         'text-body font-semibold tracking-tight',
-        tone === 'danger' ? 'text-sched-late' : 'text-text-1'
+        tone === 'danger' ? 'text-sched-late-ink' : 'text-text-1'
       )}>
         {title}
       </h2>
@@ -237,7 +237,7 @@ function ProjectDetails({ project, onChange }) {
   return (
     <div className="flex flex-col gap-5">
       <section className="border-b border-line pb-5">
-        <p className="text-micro font-semibold uppercase tracking-[0.16em] text-brand">Configuração do projeto</p>
+        <p className="text-micro font-semibold uppercase tracking-[0.16em] text-brand-ink">Configuração do projeto</p>
         <h2 className="mt-2 text-lg font-semibold tracking-tight text-text-1">Identidade e planejamento</h2>
         <p className="mt-1 max-w-2xl text-small leading-relaxed text-text-2">Defina os dados que aparecem no portfólio e a janela geral do cronograma.</p>
       </section>
@@ -259,7 +259,7 @@ function WorkspaceSettings({ workspace, user, projects, onChange }) {
   return (
     <div className="flex flex-col gap-5">
       <section className="border-b border-line pb-5">
-        <p className="text-micro font-semibold uppercase tracking-[0.16em] text-brand">Estrutura SaaS</p>
+        <p className="text-micro font-semibold uppercase tracking-[0.16em] text-brand-ink">Estrutura SaaS</p>
         <h2 className="mt-2 text-lg font-semibold tracking-tight text-text-1">Workspace e equipe</h2>
         <p className="mt-1 max-w-2xl text-small leading-relaxed text-text-2">O workspace é o limite de dados do produto. Todos os projetos, tarefas e anomalias pertencem a ele.</p>
       </section>

@@ -72,6 +72,10 @@ Cada um tem variante `-soft` para fundo de pílula. O token de fim de semana é 
 
 ### Marca
 
+Guia e arquivos da marca: [`brand-design/`](brand-design/README.md). O símbolo é um
+**P grafite sobre uma barra de cronograma laranja** (corrigido em 30/11/2026: a
+versão anterior desenhava um D).
+
 A marca é o **laranja `#FF6A00`** (`--brand`; `#FF8A3D` no tema escuro) com o
 **grafite `#1A1A1A`** do logo. Tokens: `--brand`, `--brand-hover`, `--brand-soft`
 e `--brand-gradient`. Permitidos em **quatro** lugares e mais nenhum:
@@ -80,6 +84,17 @@ e `--brand-gradient`. Permitidos em **quatro** lugares e mais nenhum:
 2. Anel de foco e célula ativa
 3. Logo
 4. Barra de progresso do projeto
+
+O botão primário usa **texto grafite sobre o laranja** (`--primary-foreground`):
+branco sobre `#FF6A00` fica em 2,9:1, abaixo do mínimo de leitura.
+
+### Tinta de texto (`-ink`)
+
+Cada estado e a marca têm uma variante **`-ink`** (`--sched-late-ink`,
+`--brand-ink`…): mesmo matiz, luminosidade ajustada para ≥4,5:1 nos dois temas.
+**Texto usa sempre `-ink`** (`text-sched-late-ink`, `text-brand-ink`); barras,
+pontos, contornos e fundos usam a cor cheia. `--text-3` também foi escurecido
+para passar 4,5:1 sobre `--surface-0`.
 
 ### Raio, tipografia, movimento
 
@@ -94,8 +109,8 @@ e `--brand-gradient`. Permitidos em **quatro** lugares e mais nenhum:
 
 ### Decisões aprovadas (04/11/2026)
 
-- **Archivo** para títulos e números de KPI, com Inter no corpo. Aprovada, mas
-  **ainda não implementada**: entra na Fase 3 (hoje o produto usa só Inter).
+- **Archivo** para títulos e números de KPI, com Inter no corpo. Auto-hospedada
+  (`@fontsource-variable/archivo`); hoje usada na landing (`.landing-display`).
 - **Sinal do desvio**: `Realizado − Planejado`, em pontos percentuais. Um desvio
   de −3 p.p. significa três pontos atrás do planejado.
 
@@ -112,9 +127,17 @@ Vidro (`backdrop-filter`) é para **overlays sobre conteúdo**, nunca para super
 | Componente | Altura | Papel |
 |---|---|---|
 | `AppRail` | 64px | Navegação global; expande em overlay, não empurra o layout |
-| `TopBar` | 52px | *Onde você está*: projeto + views |
+| `TopBar` | 52px | *Onde você está*: projeto + abas do projeto em três grupos (Planejar · Acompanhar · Gerir) |
 | `ViewBar` | 44px | *O que dá para fazer aqui* |
 | `Inspector` | 380px | Único caminho de edição de detalhe |
+
+### Navegação e rotas
+
+- O trilho tem **só o nível global**: Hoje, Projetos, Relatórios, Configurações (+ Administração).
+- Dentro do projeto as views são abas do TopBar: **Cronograma** | **Resumo · Curva S · Anomalias** | **Ações · Atas**. O projeto abre no Cronograma.
+- O relatório do projeto é uma ação do Resumo, não um destino.
+- Toda navegação tem URL (`src/utils/routes.js`): `/hoje`, `/projetos`, `/p/:id/cronograma`, `/p/:id/curva-s`… Voltar, F5 e links compartilhados funcionam.
+- "Hoje" marca o dia no Gantt em tinta neutra invertida — vermelho é atraso, não data.
 
 ---
 

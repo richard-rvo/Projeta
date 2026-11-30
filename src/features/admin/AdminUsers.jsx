@@ -71,7 +71,7 @@ export default function AdminUsers() {
     <div className="flex flex-col gap-3">
       {feedback && (
         <p role={feedback.type === 'error' ? 'alert' : 'status'}
-          className={feedback.type === 'error' ? 'text-small text-sched-late' : 'text-small text-sched-done'}>
+          className={feedback.type === 'error' ? 'text-small text-sched-late-ink' : 'text-small text-sched-done-ink'}>
           {feedback.message}
         </p>
       )}

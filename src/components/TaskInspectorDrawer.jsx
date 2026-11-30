@@ -34,6 +34,7 @@ import { analyseSchedule } from '../utils/cpm';
 import {
   readDependencies, DEPENDENCY_TYPES, wouldCreateCycle,
 } from '../utils/dependencies';
+import { plural } from '../utils/plural';
 
 /* ═══════════════════════════════════════════════════════════════
    INSPECTOR — o único caminho de edição de detalhe de tarefa.
@@ -252,7 +253,7 @@ export default function TaskInspectorDrawer() {
                 {derived.late && (
                   <Badge
                     variant="late"
-                    title={`${derived.lateDays} dia(s) além do término`}
+                    title={`${plural(derived.lateDays, 'dia', 'dias')} além do término`}
                   >
                     {derived.lateDays}d atrás
                   </Badge>
@@ -312,7 +313,7 @@ export default function TaskInspectorDrawer() {
             </Field>
 
             {violation > 0 && (
-              <p className="mt-1.5 flex items-start gap-1.5 rounded-[6px] bg-sched-late-soft px-2 py-1.5 text-micro text-sched-late">
+              <p className="mt-1.5 flex items-start gap-1.5 rounded-[6px] bg-sched-late-soft px-2 py-1.5 text-micro text-sched-late-ink">
                 <AlertTriangle size={12} className="mt-px shrink-0" />
                 <span>
                   Começa {formatDuration(violation, calendar)} antes do que a
@@ -424,7 +425,7 @@ export default function TaskInspectorDrawer() {
               </p>
             )}
             {deadlineMinutes > 0 && (
-              <p className="mt-1.5 flex items-start gap-1.5 rounded-[6px] bg-sched-late-soft px-2 py-1.5 text-micro text-sched-late">
+              <p className="mt-1.5 flex items-start gap-1.5 rounded-[6px] bg-sched-late-soft px-2 py-1.5 text-micro text-sched-late-ink">
                 <AlertTriangle size={12} className="mt-px shrink-0" />
                 <span>
                   {constraint?.type === 'snlt' ? 'Começa' : 'Termina'}{' '}
@@ -573,7 +574,7 @@ export default function TaskInspectorDrawer() {
                     <dt className="text-text-3">Desvio</dt>
                     <dd className={cn(
                       'text-right font-medium tabular-nums',
-                      drift > 0 ? 'text-sched-late' : drift < 0 ? 'text-sched-done' : 'text-text-1'
+                      drift > 0 ? 'text-sched-late-ink' : drift < 0 ? 'text-sched-done-ink' : 'text-text-1'
                     )}>
                       {drift > 0 ? `+${drift}d` : `${drift}d`}
                     </dd>

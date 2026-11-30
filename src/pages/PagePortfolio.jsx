@@ -224,8 +224,8 @@ function MetricsStrip({ summary }) {
           <span
             className={cn(
               'text-[26px] font-semibold leading-none tracking-tight tabular-nums',
-              it.tone === 'late' ? 'text-sched-late'
-                : it.tone === 'at-risk' ? 'text-sched-at-risk'
+              it.tone === 'late' ? 'text-sched-late-ink'
+                : it.tone === 'at-risk' ? 'text-sched-at-risk-ink'
                   : 'text-text-1'
             )}
           >
@@ -246,8 +246,11 @@ function CardsGrid({ rows, onOpen, onEdit, onDelete }) {
         <article
           key={project.id}
           onClick={() => onOpen(project.id)}
+          onKeyDown={(e) => { if (e.target === e.currentTarget && e.key === 'Enter') onOpen(project.id); }}
+          tabIndex={0}
+          aria-label={`Abrir ${project.name}`}
           className={cn(
-            'group cursor-pointer rounded-[8px] border border-line bg-surface-1 p-4',
+            'group cursor-pointer rounded-[8px] border border-line bg-surface-1 p-4 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/30',
             'transition-all duration-150 hover:border-line-strong hover:shadow-elev-2'
           )}
         >
@@ -256,16 +259,17 @@ function CardsGrid({ rows, onOpen, onEdit, onDelete }) {
               className={cn('mt-1.5 size-2 shrink-0 rounded-full', HEALTH_DOT[health?.overall || 'insufficient'])}
               title={`Saúde: ${health ? HEALTH_LABEL[health.overall] : 'Carregando'}`}
             />
-            <h3 className="min-w-0 flex-1 truncate text-read font-semibold tracking-tight text-text-1">
+            <h2 className="min-w-0 flex-1 truncate text-read font-semibold tracking-tight text-text-1">
               {project.name}
-            </h3>
+            </h2>
             <Button
               type="button"
               onClick={(e) => { e.stopPropagation(); onEdit(project); }}
               title="Editar projeto"
               variant="ghost"
               size="icon-sm"
-              className="opacity-60 hover:opacity-100"
+              aria-label="Editar projeto"
+              className="opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100"
             >
               <Pencil />
             </Button>
@@ -273,9 +277,10 @@ function CardsGrid({ rows, onOpen, onEdit, onDelete }) {
               type="button"
               onClick={(e) => { e.stopPropagation(); onDelete(project.id); }}
               title="Excluir projeto"
-              variant="destructiveGhost"
+              aria-label="Excluir projeto"
+              variant="ghost"
               size="icon-sm"
-              className="opacity-60 hover:opacity-100"
+              className="opacity-0 hover:text-destructive group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100"
             >
               <Trash2 />
             </Button>
@@ -402,9 +407,10 @@ function ProjectsTable({ rows, onOpen, onEdit, onDelete }) {
                     type="button"
                     onClick={(e) => { e.stopPropagation(); onDelete(project.id); }}
                     title="Excluir projeto"
-                    variant="destructiveGhost"
+                    aria-label="Excluir projeto"
+                    variant="ghost"
                     size="icon-sm"
-                    className="opacity-60 hover:opacity-100"
+                    className="hover:text-destructive"
                   >
                     <Trash2 />
                   </Button>

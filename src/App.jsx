@@ -1,6 +1,7 @@
-import React, { Suspense, useContext, useState } from 'react';
+import React, { Suspense, useContext, useEffect, useState } from 'react';
 import { AppContext } from './context/AppContext';
 import { useGlobalShortcuts } from './hooks/useGlobalShortcuts';
+import { useUrlSync } from './hooks/useUrlSync';
 import AppRail from './components/shell/AppRail';
 import TopBar from './components/shell/TopBar';
 import Toast from './components/Toast';
@@ -8,7 +9,6 @@ import TaskInspectorDrawer from './components/TaskInspectorDrawer';
 import CommandPalette from './components/CommandPalette';
 import ProjectWorkspace from './components/ProjectWorkspace';
 import PagePortfolio from './pages/PagePortfolio';
-import PageAnomalies from './pages/PageAnomalies';
 import PageReports from './pages/PageReports';
 import PageSettings from './pages/PageSettings';
 import PublicLanding from './pages/PublicLanding';
@@ -29,14 +29,32 @@ export function PageScroll({ children }) {
   return <div className="h-full overflow-auto p-5">{children}</div>;
 }
 
+export function PageLoading() {
+  return <div className="grid h-full place-items-center text-small text-text-3" role="status">Carregando…</div>;
+}
+
 function App() {
   const { state, signIn, requestPasswordReset, updatePassword, retryLoad, signOut } = useContext(AppContext);
   // Aviso do link de acesso (ex.: convite expirado): abre direto no login para mostrá-lo.
-  const [authMode, setAuthMode] = useState(() => (state.authNotice ? 'login' : 'landing'));
+  const [authMode, setAuthModeState] = useState(() => (
+    state.authNotice || window.location.pathname === '/entrar' ? 'login' : 'landing'
+  ));
+  const setAuthMode = (mode) => {
+    setAuthModeState(mode);
+    const path = mode === 'landing' ? '/' : '/entrar';
+    if (window.location.pathname !== path) window.history.pushState(null, '', path);
+  };
+  useEffect(() => {
+    if (state.auth.user) return undefined;
+    const onPop = () => setAuthModeState(window.location.pathname === '/entrar' ? 'login' : 'landing');
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, [state.auth.user]);
   useGlobalShortcuts();
+  useUrlSync();
 
   if (state.auth.status === 'loading') {
-    return <div className="grid min-h-screen place-items-center bg-surface-0 text-sm text-text-2">Carregando workspace...</div>;
+    return <div className="grid min-h-screen place-items-center bg-surface-0 text-sm text-text-2">Carregando workspace…</div>;
   }
 
   // Falha ao carregar não é "deslogado": mostra o erro em vez da página pública.
@@ -77,17 +95,15 @@ function App() {
         return <PageToday />;
       case 'pageProjectWorkspace':
         return <ProjectWorkspace />;
-      case 'pageAnomalies':
-        return <PageAnomalies />;
       case 'pageReports':
         return <PageScroll><PageReports /></PageScroll>;
       case 'pageSettings':
         return <PageScroll><PageSettings /></PageScroll>;
       case 'pageAdmin':
-        if (!state.auth.isPlatformAdmin) return null;
+        if (!state.auth.isPlatformAdmin) return <PageToday />;
         return (
           <LazyErrorBoundary>
-            <Suspense fallback={null}><PageAdmin /></Suspense>
+            <Suspense fallback={<PageLoading />}><PageAdmin /></Suspense>
           </LazyErrorBoundary>
         );
       case 'pagePortfolio':

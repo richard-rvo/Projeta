@@ -451,7 +451,7 @@ export default function CurveChart({
           Realizado
         </span>
         {detailed && (
-          <span className={cn('ml-auto font-medium tabular-nums', behind ? 'text-sched-late' : 'text-sched-done')}>
+          <span className={cn('ml-auto font-medium tabular-nums', behind ? 'text-sched-late-ink' : 'text-sched-done-ink')}>
             Desvio atual {curve.deviation > 0 ? '+' : ''}{Math.round(curve.deviation)}%
           </span>
         )}
@@ -466,9 +466,9 @@ function TooltipRow({ label, value, actual, tone }) {
       <span className="text-text-3">{label}</span>
       <span className={cn(
         'font-semibold tabular-nums text-text-1',
-        actual && 'text-brand',
-        tone === 'late' && 'text-sched-late',
-        tone === 'done' && 'text-sched-done'
+        actual && 'text-brand-ink',
+        tone === 'late' && 'text-sched-late-ink',
+        tone === 'done' && 'text-sched-done-ink'
       )}>
         {value}
       </span>

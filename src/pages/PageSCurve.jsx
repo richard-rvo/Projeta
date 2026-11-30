@@ -134,7 +134,7 @@ export default function PageSCurve() {
                 </div>
                 <span className={cn(
                   'text-small font-semibold tabular-nums',
-                  behind ? 'text-sched-late' : 'text-sched-done'
+                  behind ? 'text-sched-late-ink' : 'text-sched-done-ink'
                 )}>
                   {curve.deviation === 0
                     ? 'No plano'
@@ -162,7 +162,7 @@ function Metric({ label, value, tone, small }) {
         className={cn(
           'font-semibold leading-none tracking-tight tabular-nums',
           small ? 'text-body' : 'text-[22px]',
-          tone === 'late' ? 'text-sched-late' : tone === 'done' ? 'text-sched-done' : 'text-text-1'
+          tone === 'late' ? 'text-sched-late-ink' : tone === 'done' ? 'text-sched-done-ink' : 'text-text-1'
         )}
       >
         {value}

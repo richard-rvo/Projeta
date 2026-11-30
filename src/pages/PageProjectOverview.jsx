@@ -9,7 +9,8 @@ import { today, addDays, dateOf, formatDateLong, durationDays, isMilestone, form
 import {
   countByStage, stageOf, isLate, viewProgress, projectSpan, leaves,
 } from '../utils/taskState';
-import { Calendar, Clock, AlertTriangle, ChevronRight, Flag, ListChecks } from 'lucide-react';
+import { Calendar, Clock, AlertTriangle, ChevronRight, FileBarChart, Flag, ListChecks } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import { useOpenMinuteActions } from '../features/minutes/useOpenMinuteActions';
 import { isActionOverdue } from '../features/minutes/minuteDoc';
 import { HealthSummary } from '../features/management/PageToday';
@@ -37,10 +38,10 @@ const STAGE_TONE = {
 };
 
 const SEVERITY_TONE = {
-  baixa: 'bg-sched-on-track-soft text-sched-on-track',
-  média: 'bg-sched-at-risk-soft text-sched-at-risk',
-  alta: 'bg-sched-late-soft text-sched-late',
-  crítica: 'bg-sched-critical-soft text-sched-critical',
+  baixa: 'bg-sched-on-track-soft text-sched-on-track-ink',
+  média: 'bg-sched-at-risk-soft text-sched-at-risk-ink',
+  alta: 'bg-sched-late-soft text-sched-late-ink',
+  crítica: 'bg-sched-critical-soft text-sched-critical-ink',
 };
 
 export default function PageProjectOverview() {
@@ -105,8 +106,20 @@ export default function PageProjectOverview() {
     .sort((a, b) => String(b.reportedAt || '').localeCompare(String(a.reportedAt || '')))
     .slice(0, 4);
 
+  /* Projeto sem cronograma: sete cards vazios não dizem nada. Um
+     caminho de três passos diz por onde começar. */
+  if (!leafTasks.length) {
+    return <ProjectFirstSteps project={project} onGo={setProjectTab} />;
+  }
+
   return (
     <div className="flex flex-col gap-4">
+      <div className="flex items-center justify-end">
+        <Button type="button" variant="outline" size="sm" onClick={() => setProjectTab('report')}>
+          <FileBarChart data-icon="inline-start" />
+          Relatório do projeto
+        </Button>
+      </div>
       <HealthSummary project={project} />
       <section className="flex flex-wrap items-stretch gap-px overflow-hidden rounded-[10px] border border-line bg-line">
         <Metric label="Progresso real" value={`${metrics.progress}%`} />
@@ -177,7 +190,7 @@ export default function PageProjectOverview() {
                         <span
                           className={cn(
                             'shrink-0 text-micro tabular-nums',
-                            daysLeft <= 2 ? 'font-semibold text-sched-late' : 'text-text-3'
+                            daysLeft <= 2 ? 'font-semibold text-sched-late-ink' : 'text-text-3'
                           )}
                         >
                           {daysLeft <= 0 ? 'hoje' : `${daysLeft}d`}
@@ -211,7 +224,7 @@ export default function PageProjectOverview() {
           <Card
             title="Ações abertas"
             icon={ListChecks}
-            action={{ label: 'Ver atas', onClick: () => setProjectTab('minutes') }}
+            action={{ label: 'Ver ações', onClick: () => setProjectTab('management') }}
           >
             {openActions.loading ? (
               <Empty>Carregando…</Empty>
@@ -230,7 +243,7 @@ export default function PageProjectOverview() {
                         <span className="flex flex-wrap gap-x-2 text-micro text-text-3">
                           <span>{a.ownerName || 'Sem responsável'}</span>
                           {a.dueDate && (
-                            <span className={cn('tabular-nums', overdue && 'font-semibold text-sched-late')}>
+                            <span className={cn('tabular-nums', overdue && 'font-semibold text-sched-late-ink')}>
                               {formatDateShort(a.dueDate)}
                               {overdue && <span> · Atrasada</span>}
                             </span>
@@ -315,6 +328,39 @@ export default function PageProjectOverview() {
 
 /* ── Peças ─────────────────────────────────────────────────────── */
 
+const FIRST_STEPS = [
+  { title: 'Monte o cronograma', body: 'Liste as atividades, durações e dependências. Enter cria a próxima linha.', tab: 'gantt', cta: 'Abrir cronograma' },
+  { title: 'Grave a linha de base', body: 'Congela o plano aprovado. Sem ela não há desvio, Curva S nem saúde de cronograma.', tab: 'gantt', cta: null },
+  { title: 'Acompanhe e registre', body: 'Atualize o progresso, registre ações e atas. O Resumo passa a responder se o projeto está no prazo.', tab: 'management', cta: 'Ir para Ações' },
+];
+
+function ProjectFirstSteps({ project, onGo }) {
+  return (
+    <div className="mx-auto flex max-w-2xl flex-col gap-6 py-8">
+      <div>
+        <h2 className="text-title font-semibold tracking-tight text-text-1">{project.name} ainda não tem cronograma</h2>
+        <p className="mt-1 text-body text-text-2">O Resumo se preenche sozinho a partir do cronograma. Três passos até ele ter o que dizer:</p>
+      </div>
+      <ol className="flex flex-col overflow-hidden rounded-[10px] border border-line bg-surface-1">
+        {FIRST_STEPS.map((step, index) => (
+          <li key={step.title} className="flex items-start gap-4 border-b border-line px-5 py-4 last:border-0">
+            <span className="grid size-7 shrink-0 place-items-center rounded-full bg-surface-3 text-small font-semibold tabular-nums text-text-2">{index + 1}</span>
+            <div className="min-w-0 flex-1">
+              <h3 className="text-body font-semibold text-text-1">{step.title}</h3>
+              <p className="mt-0.5 text-small text-text-2">{step.body}</p>
+            </div>
+            {step.cta && (
+              <Button type="button" size="sm" variant={index === 0 ? 'default' : 'outline'} onClick={() => onGo(step.tab)}>
+                {step.cta}
+              </Button>
+            )}
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}
+
 function Metric({ label, value, tone, hint }) {
   return (
     <div className="flex min-w-36 flex-1 flex-col gap-0.5 bg-surface-1 px-4 py-3" title={hint}>
@@ -322,9 +368,9 @@ function Metric({ label, value, tone, hint }) {
       <span
         className={cn(
           'text-[24px] font-semibold leading-none tracking-tight tabular-nums',
-          tone === 'late' ? 'text-sched-late'
-            : tone === 'at-risk' ? 'text-sched-at-risk'
-              : tone === 'done' ? 'text-sched-done'
+          tone === 'late' ? 'text-sched-late-ink'
+            : tone === 'at-risk' ? 'text-sched-at-risk-ink'
+              : tone === 'done' ? 'text-sched-done-ink'
                 : 'text-text-1'
         )}
       >

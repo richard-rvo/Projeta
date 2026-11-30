@@ -339,7 +339,7 @@
   .minute-chip[data-late='true'] {
     border-color: transparent;
     background: var(--sched-late-soft);
-    color: var(--sched-late);
+    color: var(--sched-late-ink);
   }
 
   [data-theme='dark'] .minute-chip {

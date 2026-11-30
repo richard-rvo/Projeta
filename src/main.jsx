@@ -4,6 +4,7 @@ import App from './App.jsx';
 import { AppProvider } from './context/AppContext.jsx';
 import { ManagementProvider } from './features/management/ManagementContext.jsx';
 import '@fontsource-variable/inter';
+import '@fontsource-variable/archivo';
 import './index.css';
 
 const container = document.getElementById('root');

@@ -1,0 +1,53 @@
+/* ═══════════════════════════════════════════════════════════════
+   LANDING — marca "P sobre a linha do tempo"
+   Um momento autoral: a barra laranja da marca se desenha e as
+   barras do cronograma crescem em sequência. Só transform/opacity.
+   ═══════════════════════════════════════════════════════════════ */
+@layer components {
+  .landing {
+    --l-ease: cubic-bezier(0.23, 1, 0.32, 1);
+    font-family: var(--font-ui);
+  }
+  .landing ::selection { background: var(--brand-soft); color: var(--text-1); }
+  .landing-display {
+    font-family: 'Archivo Variable', var(--font-ui);
+    font-variation-settings: 'wdth' 100;
+    font-weight: 600;
+    letter-spacing: -0.035em;
+  }
+
+  /* barra da marca */
+  .landing-rule {
+    transform-origin: left center;
+    animation: landing-grow 900ms var(--l-ease) 120ms both;
+  }
+  .landing-rise { animation: landing-rise 700ms var(--l-ease) both; }
+
+  /* barras do cronograma: --i define a ordem */
+  .landing-bar {
+    transform-origin: left center;
+    animation: landing-grow 800ms var(--l-ease) both;
+    animation-delay: calc(450ms + var(--i, 0) * 70ms);
+  }
+  .landing-now {
+    animation: landing-fade 400ms var(--l-ease) 900ms both;
+  }
+
+  .landing-cta {
+    transition: background-color 160ms ease, transform 160ms var(--l-ease);
+  }
+  .landing-cta:active { transform: scale(0.97); }
+  .landing-cta svg { transition: transform 200ms var(--l-ease); }
+  @media (hover: hover) and (pointer: fine) {
+    .landing-cta:hover svg { transform: translateX(3px); }
+  }
+  .landing :focus-visible { outline: none; box-shadow: var(--focus-ring); }
+}
+
+@keyframes landing-grow { from { transform: scaleX(0.001); } }
+@keyframes landing-rise { from { opacity: 0; transform: translateY(12px); } }
+@keyframes landing-fade { from { opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .landing-rule, .landing-bar, .landing-rise { animation-name: landing-fade; }
+}

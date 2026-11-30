@@ -5,6 +5,7 @@ import { loadManagementEventsForBackup } from '@/features/management/repository'
 import { cn } from '@/lib/utils';
 import { exportWorkspaceBackup } from '@/utils/supabaseRepository';
 import ProjectDialog from '@/components/ProjectDialog';
+import { PROJECT_VIEW_GROUPS } from './projectViews';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -32,7 +33,6 @@ import {
 const GLOBAL_TITLES = {
   pageToday: 'Hoje',
   pagePortfolio: 'Projetos',
-  pageAnomalies: 'Anomalias',
   pageReports: 'Relatórios',
   pageSettings: 'Configurações',
 };
@@ -48,7 +48,7 @@ export default function TopBar() {
   const management = useManagement();
   const {
     state, selectProject, toggleCommandPalette,
-    updateProject, showToast, navigate, verifyLocalSave, signOut,
+    updateProject, showToast, navigate, verifyLocalSave, signOut, setProjectTab,
   } =
     useContext(AppContext);
   const [editOpen, setEditOpen] = useState(false);
@@ -96,6 +96,13 @@ export default function TopBar() {
           onSelect={selectProject}
           onEdit={() => setEditOpen(true)}
         />
+      ) : null}
+      {insideProject && project ? (
+        <ProjectTabs
+          active={state.activeProjectTab}
+          onSelect={setProjectTab}
+          openAnomalies={state.anomalies.filter((a) => a.projectId === project.id && a.status === 'aberta').length}
+        />
       ) : (
         <h1 className="shrink-0 pl-2 text-[17px] font-semibold tracking-tight text-text-1">
           {GLOBAL_TITLES[state.activePage] || 'Projeta'}
@@ -117,7 +124,7 @@ export default function TopBar() {
         >
           <Search data-icon="inline-start" />
           <span className="hidden sm:inline">Pesquisar</span>
-          <kbd className="hidden rounded-[4px] bg-surface-3 px-1.5 py-0.5 text-micro font-medium text-text-3 sm:inline">
+          <kbd className="hidden rounded-[4px] bg-surface-3 px-1.5 py-0.5 text-micro font-medium text-text-2 sm:inline">
             ⌘K
           </kbd>
         </Button>
@@ -169,19 +176,19 @@ function SaveStatus({ save, onVerify, onExport, onOpenSettings }) {
       label: 'Falha ao salvar',
       detail: save?.error || 'A última gravação remota não foi concluída.',
       Icon: CircleAlert,
-      tone: 'text-sched-late',
+      tone: 'text-sched-late-ink',
     },
     saved: {
       label: savedTime ? `Salvo ${savedTime}` : 'Salvo no workspace',
       detail: 'As alterações são gravadas automaticamente no Supabase.',
       Icon: CircleCheck,
-      tone: 'text-sched-done',
+      tone: 'text-sched-done-ink',
     },
   }[status] || {
     label: 'Salvo no workspace',
     detail: 'As alterações são gravadas automaticamente no Supabase.',
     Icon: CircleCheck,
-    tone: 'text-sched-done',
+    tone: 'text-sched-done-ink',
   };
 
   const Icon = copy.Icon;
@@ -193,7 +200,7 @@ function SaveStatus({ save, onVerify, onExport, onOpenSettings }) {
           type="button"
           variant={status === 'error' ? 'destructiveGhost' : 'ghost'}
           size="sm"
-          className="min-w-8 px-2 md:min-w-[8.75rem] md:justify-start"
+          className="min-w-8 px-2 2xl:min-w-[8.75rem] 2xl:justify-start"
           title={copy.detail}
           aria-label={copy.label}
         >
@@ -201,7 +208,7 @@ function SaveStatus({ save, onVerify, onExport, onOpenSettings }) {
             data-icon="inline-start"
             className={cn(copy.tone, isBusy && 'animate-spin')}
           />
-          <span className="hidden md:inline">{copy.label}</span>
+          <span className="hidden 2xl:inline">{copy.label}</span>
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-72">
@@ -233,6 +240,48 @@ function SaveStatus({ save, onVerify, onExport, onOpenSettings }) {
         </DropdownMenuGroup>
       </DropdownMenuContent>
     </DropdownMenu>
+  );
+}
+
+/* ── Abas do projeto ─────────────────────────────────────────────
+   Três grupos — Planejar, Acompanhar, Gerir — separados por um fio.
+   O nome do grupo vai no aria-label; na tela, o agrupamento é visual. */
+
+function ProjectTabs({ active, onSelect, openAnomalies }) {
+  const current = active === 'report' ? 'overview' : active;
+  return (
+    <nav aria-label="Views do projeto" className="ml-1 flex min-w-0 shrink-0 items-center gap-1 overflow-x-auto border-l border-line pl-2 max-xl:shrink">
+      {PROJECT_VIEW_GROUPS.map((group, index) => (
+        <div key={group.id} role="group" aria-label={group.label} className="flex shrink-0 items-center gap-0.5">
+          {index > 0 && <span aria-hidden className="mx-1.5 h-5 w-px bg-line" />}
+          {group.views.map((view) => {
+            const Icon = view.icon;
+            const isActive = current === view.id;
+            const badge = view.badge ? openAnomalies : 0;
+            return (
+              <Button
+                key={view.id}
+                type="button"
+                variant={isActive ? 'navActive' : 'nav'}
+                size="sm"
+                aria-current={isActive ? 'page' : undefined}
+                title={`${group.label} · ${view.label}`}
+                onClick={() => onSelect(view.id)}
+                className="relative gap-1.5 px-2.5"
+              >
+                <Icon data-icon="inline-start" />
+                <span className="hidden xl:inline">{view.label}</span>
+                {badge > 0 && (
+                  <span className="rounded-full bg-sched-late-soft px-1.5 text-micro font-semibold tabular-nums text-sched-late-ink">
+                    <span className="sr-only">abertas: </span>{badge > 99 ? '99+' : badge}
+                  </span>
+                )}
+              </Button>
+            );
+          })}
+        </div>
+      ))}
+    </nav>
   );
 }
 

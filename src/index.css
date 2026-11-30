@@ -24,6 +24,7 @@
 @import './styles/base.css';
 @import './styles/views/gantt.css';
 @import './styles/views/minutes.css';
+@import './styles/views/landing.css';
 
 /* Por último: a impressão precisa vencer tudo. */
 @import './styles/print.css';

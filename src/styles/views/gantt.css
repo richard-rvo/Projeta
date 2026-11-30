@@ -173,29 +173,37 @@
   }
 
   .gantt-tick-dow {
-    font-size: 9px;
+    font-size: var(--gantt-text-micro);
     font-weight: 500;
     color: var(--text-3);
     line-height: 1;
   }
 
+  /* Hoje: a própria coluna do dia em tinta invertida. A pílula que
+     ficava por cima cobria o número que ela devia apontar. */
+  .gantt-tick.is-today {
+    background: var(--text-1);
+    border-radius: var(--radius-control);
+  }
+
   .gantt-tick.is-today .gantt-tick-num,
   .gantt-tick.is-today .gantt-tick-dow {
-    color: var(--sched-late);
+    color: var(--surface-1);
     font-weight: 700;
   }
 
   /* Pílula "Hoje" ancorada no cabeçalho — leitura imediata de onde
      está a data atual sem precisar caçar a linha vermelha. */
   .gantt-today-pill {
+    display: none;
     position: absolute;
     bottom: 3px;
     translate: -50% 0;
     padding: 1px 6px;
     border-radius: var(--radius-pill);
-    background: var(--sched-late);
-    color: #fff;
-    font-size: 9px;
+    background: var(--text-1);
+    color: var(--surface-1);
+    font-size: var(--gantt-text-micro);
     font-weight: 700;
     letter-spacing: 0.04em;
     text-transform: uppercase;
@@ -679,8 +687,8 @@
     width: 2px;
     z-index: 2;
     translate: -1px 0;
-    background: var(--sched-late);
-    opacity: 0.55;
+    background: var(--text-1);
+    opacity: 0.35;
     pointer-events: none;
   }
 
@@ -768,7 +776,7 @@
 
   .gantt-bar.is-late .gantt-bar-outside-label,
   .gantt-milestone.is-late .gantt-bar-outside-label {
-    color: var(--sched-late);
+    color: var(--sched-late-ink);
     font-weight: 600;
   }
 
@@ -1087,7 +1095,7 @@
     border-top: 1px solid var(--line-hairline);
     font-size: var(--gantt-text-small);
     font-weight: 600;
-    color: var(--sched-late);
+    color: var(--sched-late-ink);
   }
 
   /* ═══════════════════════════════════════════════════════════
@@ -1356,7 +1364,7 @@
     top: 0;
     bottom: 0;
     width: 1px;
-    background: var(--sched-late);
+    background: var(--text-1);
   }
 
   .gantt-minimap-window {

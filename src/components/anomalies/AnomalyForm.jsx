@@ -83,7 +83,7 @@ export default function AnomalyForm({
                 className={cn(
                   'flex h-6 flex-1 items-center justify-center rounded-[5px] text-micro font-medium transition-colors',
                   i === step ? 'bg-brand text-white'
-                    : i < step ? 'bg-brand-soft text-brand'
+                    : i < step ? 'bg-brand-soft text-brand-ink'
                       : 'bg-surface-3 text-text-3'
                 )}
               >
@@ -201,7 +201,7 @@ export default function AnomalyForm({
                 ))}
                 {form.photos.length < MAX_PHOTOS && (
                   <button type="button" onClick={() => photoRef.current?.click()}
-                    className="flex aspect-square flex-col items-center justify-center gap-1 rounded-[8px] border border-dashed border-line-strong text-text-3 transition-colors hover:border-brand hover:text-brand">
+                    className="flex aspect-square flex-col items-center justify-center gap-1 rounded-[8px] border border-dashed border-line-strong text-text-3 transition-colors hover:border-brand hover:text-brand-ink">
                     <Camera size={20} strokeWidth={1.6} />
                     <span className="text-micro">Adicionar</span>
                   </button>
@@ -269,7 +269,7 @@ function Field({ label, required, children }) {
   return (
     <label className="flex flex-col gap-1">
       <span className="text-micro font-medium uppercase tracking-wide text-text-3">
-        {label}{required && <span className="ml-0.5 text-sched-late">*</span>}
+        {label}{required && <span className="ml-0.5 text-sched-late-ink">*</span>}
       </span>
       {children}
     </label>

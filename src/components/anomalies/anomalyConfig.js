@@ -10,10 +10,10 @@
 export const SEVERITY_OPTIONS = ['baixa', 'média', 'alta', 'crítica'];
 
 export const SEVERITY_TONE = {
-  baixa: 'bg-sched-on-track-soft text-sched-on-track',
-  média: 'bg-sched-at-risk-soft text-sched-at-risk',
-  alta: 'bg-sched-late-soft text-sched-late',
-  crítica: 'bg-sched-critical-soft text-sched-critical',
+  baixa: 'bg-sched-on-track-soft text-sched-on-track-ink',
+  média: 'bg-sched-at-risk-soft text-sched-at-risk-ink',
+  alta: 'bg-sched-late-soft text-sched-late-ink',
+  crítica: 'bg-sched-critical-soft text-sched-critical-ink',
 };
 
 export const SEVERITY_DOT = {
@@ -26,9 +26,9 @@ export const SEVERITY_DOT = {
 export const STATUS_OPTIONS = ['aberta', 'em análise', 'resolvida', 'cancelada'];
 
 export const STATUS_TONE = {
-  aberta: 'bg-sched-late-soft text-sched-late',
-  'em análise': 'bg-sched-at-risk-soft text-sched-at-risk',
-  resolvida: 'bg-sched-done-soft text-sched-done',
+  aberta: 'bg-sched-late-soft text-sched-late-ink',
+  'em análise': 'bg-sched-at-risk-soft text-sched-at-risk-ink',
+  resolvida: 'bg-sched-done-soft text-sched-done-ink',
   cancelada: 'bg-surface-3 text-text-3',
 };
 

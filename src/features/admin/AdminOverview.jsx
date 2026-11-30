@@ -41,7 +41,7 @@ export default function AdminOverview() {
   const o = overview;
   return (
     <div className="flex flex-col gap-4">
-      {error && <p role="alert" className="text-body text-sched-late">{error}</p>}
+      {error && <p role="alert" className="text-body text-sched-late-ink">{error}</p>}
       {!o && !error && <p className="text-small text-text-2">Carregando…</p>}
       {o && (
       <section aria-label="Indicadores" className="flex flex-wrap items-stretch gap-px overflow-hidden rounded-[10px] border border-line bg-line">
@@ -60,7 +60,7 @@ export default function AdminOverview() {
       <section className="rounded-[10px] border border-line bg-surface-1 p-4">
         <h2 className="mb-2 text-read font-semibold text-text-1">Usuários mais ativos</h2>
         {topError ? (
-          <p role="alert" className="text-small text-sched-late">{topError}</p>
+          <p role="alert" className="text-small text-sched-late-ink">{topError}</p>
         ) : top.length === 0 ? (
           <p className="text-small text-text-2">Nenhuma atividade registrada ainda.</p>
         ) : (

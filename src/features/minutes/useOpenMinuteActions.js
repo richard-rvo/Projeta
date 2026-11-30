@@ -11,7 +11,7 @@ const byDueDate = (a, b) =>
   a.dueDate && b.dueDate ? a.dueDate.localeCompare(b.dueDate) : a.dueDate ? -1 : b.dueDate ? 1 : 0
 
 /** Ações abertas do projeto para o cartão da Visão Geral. */
-export function useOpenMinuteActions(projectId) {
+export function useOpenMinuteActions(projectId, { limit = OVERVIEW_ACTION_LIMIT } = {}) {
   const { state, showToast } = useContext(AppContext)
   const [actions, setActions] = useState([])
   const [loading, setLoading] = useState(true)
@@ -65,6 +65,7 @@ export function useOpenMinuteActions(projectId) {
     [showToast],
   )
 
-  const visible = [...actions].sort(byDueDate).slice(0, OVERVIEW_ACTION_LIMIT)
+  const sorted = [...actions].sort(byDueDate)
+  const visible = limit == null ? sorted : sorted.slice(0, limit)
   return { actions: visible, loading, busy, complete }
 }

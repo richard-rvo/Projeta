@@ -4,9 +4,9 @@ import { cn } from '@/lib/utils';
 import { CircleCheck, CircleAlert, Info } from 'lucide-react';
 
 const TONE = {
-  success: { cls: 'text-sched-done', Icon: CircleCheck },
-  error: { cls: 'text-sched-late', Icon: CircleAlert },
-  info: { cls: 'text-sched-on-track', Icon: Info },
+  success: { cls: 'text-sched-done-ink', Icon: CircleCheck },
+  error: { cls: 'text-sched-late-ink', Icon: CircleAlert },
+  info: { cls: 'text-sched-on-track-ink', Icon: Info },
 };
 
 export default function Toast() {
