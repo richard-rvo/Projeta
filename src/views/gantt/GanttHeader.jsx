@@ -52,6 +52,7 @@ export default function GanttHeader({
             style={{
               width: col.width,
               flex: col.grow ? '1 1 auto' : `0 0 ${col.width}px`,
+              minWidth: col.grow ? 160 : undefined,
               justifyContent:
                 col.align === 'center' ? 'center'
                   : col.align === 'right' ? 'flex-end'

@@ -80,6 +80,7 @@
     left: 0;
     z-index: 31;
     display: flex;
+    overflow: hidden;
     align-items: stretch;
     flex-shrink: 0;
     background: var(--surface-3);

@@ -398,7 +398,7 @@ export default function TaskInspectorDrawer() {
                   onValueChange={(type) => {
                     const patch = { constraintType: type };
                     if (type === CONSTRAINT_NONE) patch.constraintDate = undefined;
-                    else if (!task.constraintDate) patch.constraintDate = task.startDate;
+                    else if (!task.constraintDate) patch.constraintDate = ['fnlt', 'fnet', 'mfo'].includes(type) ? task.endDate : task.startDate;
                     commit(patch, 'Alterar restrição');
                   }}
                 >

@@ -75,7 +75,7 @@ export const TICK_BAND_H = 28;
 export const HEADER_H = MONTH_BAND_H + TICK_BAND_H;
 
 export const MIN_GRID_W = 280;
-export const MAX_GRID_W = 1200;
+export const MAX_GRID_W = 1600;
 export const DEFAULT_GRID_W = 920;
 export const SPLITTER_W = 5;
 
@@ -366,7 +366,7 @@ export const COLUMNS = [
     type: 'select',
     summaryLocked: true,
     options: () => CONSTRAINT_OPTIONS,
-    render: (t) => (CONSTRAINT_TYPES.find(
+    render: (t) => (t.isSummary ? '' : CONSTRAINT_TYPES.find(
       (c) => c.id === (t.constraintType || CONSTRAINT_NONE)
     )?.label ?? ''),
   },

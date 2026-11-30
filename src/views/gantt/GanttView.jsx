@@ -57,6 +57,12 @@ import {
 } from './outline';
 
 const EMPTY_SET = new Set();
+const INDEX_COL_W = 56; // .gantt-cell-index
+const FINISH_CONSTRAINTS = new Set(['fnlt', 'fnet', 'mfo']);
+
+function constraintSeedDate(type, task) {
+  return FINISH_CONSTRAINTS.has(type) ? task.endDate : task.startDate;
+}
 const PRINT_TIMELINE_TARGET_W = {
   landscape: 560,
   portrait: 300,
@@ -397,11 +403,27 @@ export default function GanttView() {
     [layoutCols]
   );
 
+  /* Alargar sozinha nunca cobre a timeline: no máximo ~60% da área
+     visível. Além disso, quem decide é o divisor arrastado à mão. */
+  const autoGridCap = useCallback(() => {
+    const visible = scrollerRef.current?.clientWidth || window.innerWidth;
+    return Math.max(DEFAULT_GRID_W, Math.min(MAX_GRID_W, Math.round(visible * 0.6)));
+  }, []);
+
   /* Layout é por projeto: cada cronograma tem nomes de tamanho e
      colunas de interesse diferentes. */
   useEffect(() => {
-    setLayoutCols(loadColumnLayout(state.activeProjectId));
-  }, [state.activeProjectId]);
+    const saved = loadColumnLayout(state.activeProjectId);
+    setLayoutCols(saved);
+    /* A planilha abre larga o bastante para as colunas salvas, com o
+       Nome no tamanho dele. Com largura fixa, cada coluna a mais
+       espremia o Nome até ele sumir depois de recarregar a página. */
+    const needed = INDEX_COL_W + saved.order.reduce((sum, id) => {
+      const col = COLUMNS.find((c) => c.id === id);
+      return sum + (saved.widths[id] || col?.width || 0);
+    }, 0);
+    setGridWidth((w) => Math.max(w, Math.min(autoGridCap(), needed)));
+  }, [state.activeProjectId, autoGridCap]);
 
   const commitLayout = useCallback((next) => {
     setLayoutCols(next);
@@ -631,6 +653,7 @@ export default function GanttView() {
     if (col.id === 'dependencies') setEditValue(predecessorLabel(task.dependsOn));
     else if (col.id === 'duration') setEditValue(durationLabel(task));
     else if (col.id === 'mode') setEditValue(isManual(task) ? SCHEDULE_MODES.MANUAL : SCHEDULE_MODES.AUTO);
+    else if (col.id === 'constraintType') setEditValue(task.constraintType || CONSTRAINT_NONE);
     else setEditValue(task[col.field] ?? '');
   }, [predecessorLabel, durationLabel]);
 
@@ -813,10 +836,12 @@ export default function GanttView() {
       case 'constraintType': {
         const type = valueToCommit || CONSTRAINT_NONE;
         modified = { ...task, constraintType: type };
-        /* Uma restrição sem data não restringe nada: semeia com o
-           início atual para o efeito ser imediato e visível. */
+        /* Uma restrição sem data não restringe nada: semeia com a data
+           atual da ponta que ela restringe — início para as de início,
+           término para as de término, como o MS Project — para o efeito
+           ser imediato e não nascer já estourada. */
         if (type !== CONSTRAINT_NONE && !task.constraintDate) {
-          modified.constraintDate = task.startDate;
+          modified.constraintDate = constraintSeedDate(type, task);
         }
         if (type === CONSTRAINT_NONE) delete modified.constraintDate;
         break;
@@ -1260,7 +1285,7 @@ export default function GanttView() {
       const at = next.indexOf(anchorId);
       next.splice(side === 'before' ? Math.max(1, at) : at + 1, 0, id);
       commitLayout({ ...layoutCols, order: next });
-      setGridWidth((w) => Math.min(MAX_GRID_W, w + col.width));
+      setGridWidth((w) => Math.max(w, Math.min(autoGridCap(), w + col.width)));
     },
     autoFit: (id) => {
       /* Mede o conteúdo real das células desta coluna. */
@@ -1270,7 +1295,7 @@ export default function GanttView() {
       const next = Math.max(MIN_COL_W, Math.min(MAX_COL_W, widest + 24));
       commitLayout({ ...layoutCols, widths: { ...layoutCols.widths, [id]: next } });
     },
-  }), [layoutCols, commitLayout]);
+  }), [layoutCols, commitLayout, autoGridCap]);
 
   const openColumnMenu = useCallback((e, col) => {
     e.preventDefault();
@@ -1786,6 +1811,7 @@ function GanttProjectSummaryRow({
             style={{
               width: col.width,
               flex: col.grow ? '1 1 auto' : `0 0 ${col.width}px`,
+              minWidth: col.grow ? 160 : undefined,
             }}
           >
             {col.id === 'name' ? (

@@ -155,6 +155,7 @@ export default function GanttRow({ task, index, rowNumber, ctx }) {
               style={{
                 width: col.width,
                 flex: col.grow ? '1 1 auto' : `0 0 ${col.width}px`,
+                minWidth: col.grow ? 160 : undefined,
               }}
             >
               {editing ? (
