@@ -1,5 +1,5 @@
 import React from 'react';
-import { cn } from '@/lib/utils';
+import { Button } from '@/components/ui/button';
 import {
   Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogDescription,
 } from '@/components/ui/dialog';
@@ -23,20 +23,12 @@ export default function ConfirmDialog({
           )}
         </DialogHeader>
         <DialogFooter>
-          <button type="button" onClick={onClose} className={btn}>Cancelar</button>
-          <button
-            type="button"
-            onClick={() => { onConfirm?.(); onClose?.(); }}
-            className={cn(btn, 'border-transparent bg-sched-late text-white hover:brightness-110')}
-          >
+          <Button type="button" variant="outline" onClick={onClose}>Cancelar</Button>
+          <Button type="button" variant="destructive" onClick={() => { onConfirm?.(); onClose?.(); }}>
             {confirmLabel}
-          </button>
+          </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
   );
 }
-
-const btn =
-  'rounded-[6px] border border-line px-3 py-1.5 text-small font-medium text-text-2 ' +
-  'transition-colors hover:bg-surface-3 hover:text-text-1';
