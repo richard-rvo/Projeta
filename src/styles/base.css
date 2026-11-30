@@ -56,6 +56,17 @@ time,
   border-radius: var(--radius-control);
 }
 
+/* Grade do Gantt: o foco é a CÉLULA ATIVA, desenhada pelo próprio
+   Gantt (moldura quadrada por dentro). O anel acima — 4px por fora,
+   arredondado — envolvia o cronograma inteiro quando o scroller
+   recebia foco e aparecia cortado em volta do campo em edição. */
+.gantt-scroller:focus-visible,
+.gantt-row-grid .gantt-cell :focus-visible,
+.gantt-row-grid input:focus {
+  box-shadow: none;
+  border-radius: 0;
+}
+
 /* Remove o anel quando o foco veio do mouse, mantendo-o no teclado */
 :focus:not(:focus-visible) {
   outline: none;

@@ -244,6 +244,14 @@
      acendia no caminho. A seleção é que precisa ser visível — ela diz
      onde o usuário está; o hover só dizia onde o mouse passou. */
 
+  /* Seleção: o MESMO tom nas duas metades, para a linha ler como uma
+     unidade. A planilha é sticky e cobre as barras ao rolar, então o
+     tom dela precisa ser opaco — por isso color-mix e não alpha. */
+  .gantt-view {
+    --gantt-select-tint: color-mix(in oklch, var(--brand) 8%, var(--surface-1));
+    --gantt-active-ring: var(--brand);
+  }
+
   .gantt-row.is-selected .gantt-row-time::before {
     content: '';
     position: absolute;
@@ -252,23 +260,141 @@
     bottom: 0;
     left: var(--gantt-scroll-left, 0px);
     z-index: 0;
-    background: var(--brand-soft);
+    background: var(--gantt-select-tint);
     pointer-events: none;
   }
 
   .gantt-row.is-selected .gantt-row-grid {
+    background: var(--gantt-select-tint);
+  }
+
+  /* ── Reordenar por arrasto ──────────────────────────────────────
+     Traço de inserção atravessando a linha INTEIRA (planilha e
+     timeline), do lado em que a tarefa vai entrar, com um pino na
+     ponta esquerda — o marcador de inserção de planilha. */
+  .gantt-row.is-drop-before::after,
+  .gantt-row.is-drop-after::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    z-index: 40;
+    height: 2px;
+    background: var(--brand);
+    pointer-events: none;
+  }
+
+  .gantt-row.is-drop-before::after { top: -1px; }
+  .gantt-row.is-drop-after::after { bottom: -1px; }
+
+  .gantt-row.is-drop-before::before,
+  .gantt-row.is-drop-after::before {
+    content: '';
+    position: absolute;
+    left: 2px;
+    z-index: 41;
+    width: 8px;
+    height: 8px;
+    border: 2px solid var(--brand);
+    border-radius: 50%;
     background: var(--surface-1);
+    pointer-events: none;
+  }
+
+  .gantt-row.is-drop-before::before { top: -4px; }
+  .gantt-row.is-drop-after::before { bottom: -4px; }
+
+  /* O bloco que viaja esmaece por inteiro — linha e barras —, para
+     ficar claro que os filhos vão junto. */
+  .gantt-row.is-drag-source .gantt-row-grid > *,
+  .gantt-row.is-drag-source .gantt-row-time > * {
+    opacity: 0.38;
+  }
+
+  /* Etiqueta que segue o cursor (setDragImage). Fica fora da tela
+     só pelo quadro em que o navegador a fotografa. */
+  .gantt-drag-chip {
+    position: fixed;
+    top: -200px;
+    left: -200px;
+    max-width: 280px;
+    padding: 5px 10px;
+    overflow: hidden;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-control);
+    background: var(--surface-1);
+    box-shadow: var(--elev-3);
+    color: var(--text-1);
+    font-size: 0.75rem;
+    font-weight: 600;
+    white-space: pre;
+    text-overflow: ellipsis;
+  }
+
+  /* ── Arrasto de barra ───────────────────────────────────────── */
+  .gantt-bar-ghost {
+    position: absolute;
+    top: 50%;
+    translate: 0 -50%;
+    height: clamp(14px, calc(var(--gantt-row-h) - 18px), 24px);
+    z-index: 4;
+    border: 1px dashed var(--text-3);
+    border-radius: 4px;
+    background: color-mix(in oklch, var(--text-3) 10%, transparent);
+    pointer-events: none;
+  }
+
+  .gantt-row.is-dragging .gantt-bar,
+  .gantt-row.is-dragging .gantt-milestone {
     box-shadow:
-      inset 2px 0 0 var(--brand),
-      inset -1px 0 0 var(--line-strong);
+      inset 0 0 0 1px oklch(0 0 0 / 0.12),
+      0 6px 16px oklch(0 0 0 / 0.18);
   }
 
-  .gantt-row.is-drop-target .gantt-row-grid {
-    box-shadow: inset 0 2px 0 var(--brand);
+  .gantt-drag-readout {
+    position: fixed;
+    z-index: 80;
+    min-width: 190px;
+    padding: 8px 10px;
+    border: 1px solid var(--line-hairline);
+    border-radius: var(--radius-card);
+    background: var(--surface-1);
+    box-shadow: var(--elev-3);
+    pointer-events: none;
+    font-size: 0.75rem;
   }
 
-  .gantt-row.is-dragging {
-    opacity: 0.85;
+  .gantt-drag-readout dl { display: grid; gap: 2px; margin: 0; }
+
+  .gantt-drag-readout dl > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    color: var(--text-3);
+  }
+
+  .gantt-drag-readout dd {
+    margin: 0;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .gantt-drag-readout .is-changing { color: var(--text-1); font-weight: 600; }
+
+  .gantt-drag-readout-delta {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 6px 0 0;
+    padding-top: 6px;
+    border-top: 1px solid var(--line-hairline);
+    color: var(--brand-ink);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .gantt-drag-readout-delta span {
+    color: var(--text-3);
+    font-weight: 400;
   }
 
   .gantt-row.is-new .gantt-row-grid {
@@ -441,9 +567,38 @@
     font: inherit;
     font-size: var(--gantt-text-body);
     color: var(--text-1);
-    outline: 2px solid var(--brand);
-    outline-offset: -2px;
-    border-radius: 3px;
+    caret-color: var(--brand);
+    outline: none;
+    border-radius: 0;
+  }
+
+  /* O anel global de foco (4px POR FORA, com raio) não cabe numa
+     célula: a linha corta o excesso e ele aparecia pela metade, somado
+     ao contorno do próprio campo. Dentro da grade, quem desenha o
+     anel é a célula — o mesmo da célula ativa, para editar não pular. */
+  .gantt-row-grid :focus-visible,
+  .gantt-row-grid .gantt-cell-input:focus {
+    box-shadow: none;
+    border-radius: 0;
+  }
+
+  .gantt-cell.is-editing {
+    position: relative;
+    z-index: 2;
+    box-shadow: inset 0 0 0 2px var(--gantt-active-ring);
+    background: var(--surface-1);
+  }
+
+  .gantt-cell.is-editing .gantt-cell-input {
+    background: transparent;
+    padding-inline: calc(var(--gantt-cell-px) - 1px);
+  }
+
+  .gantt-cell.is-editing [data-slot="select-trigger"] {
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
   }
 
   /* O seletor inline mantém a geometria exata da célula. */
@@ -623,11 +778,13 @@
       0 2px 6px oklch(0 0 0 / 0.16);
   }
 
+  /* A linha já está tingida: a barra selecionada só precisa de um
+     contorno fino. O anel duplo de 4px competia com a célula ativa
+     pelo mesmo laranja e fazia a seleção gritar em dois lugares. */
   .gantt-row.is-selected .gantt-bar {
     box-shadow:
       inset 0 0 0 1px oklch(0 0 0 / 0.12),
-      0 0 0 2px var(--surface-1),
-      0 0 0 4px var(--brand);
+      0 0 0 1.5px var(--brand);
   }
 
   .gantt-bar.is-dimmed,
@@ -652,8 +809,7 @@
     box-shadow:
       inset 3px 0 0 -1px var(--text-2),
       inset -3px 0 0 -1px var(--text-2),
-      0 0 0 2px var(--surface-1),
-      0 0 0 4px var(--brand);
+      0 0 0 1.5px var(--brand);
   }
 
   /* Manual com data que desrespeita a predecessora. Só marca — mover
@@ -808,7 +964,7 @@
   }
 
   .gantt-row.is-selected .gantt-milestone-shape {
-    box-shadow: 0 0 0 2px var(--surface-1), 0 0 0 4px var(--brand);
+    box-shadow: 0 0 0 1.5px var(--brand);
   }
 
   /* ── Baseline ───────────────────────────────────────────────── */
@@ -940,9 +1096,19 @@
 
   /* Célula ativa do teclado. Anel interno, para não deslocar nada
      nem competir com a seleção da linha. */
+  /* Célula ativa: moldura de planilha — quadrada, 2px, por dentro.
+     Raio arredondado numa grade fazia a célula parecer um botão. */
   .gantt-cell.is-active {
-    box-shadow: inset 0 0 0 2px var(--brand);
-    border-radius: 3px;
+    position: relative;
+    z-index: 1;
+    box-shadow: inset 0 0 0 2px var(--gantt-active-ring);
+  }
+
+  /* O número da linha selecionada acende — o ponto de referência que
+     o olho procura ao voltar para a grade depois de olhar as barras. */
+  .gantt-row.is-selected .gantt-cell-index .tabular {
+    color: var(--brand-ink);
+    font-weight: 600;
   }
 
   /* ── Alça de progresso ────────────────────────────────────── */

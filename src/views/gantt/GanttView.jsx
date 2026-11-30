@@ -46,6 +46,7 @@ import GanttHeader from './GanttHeader';
 import GanttRow from './GanttRow';
 import GanttDependencies from './GanttDependencies';
 import GanttTooltip from './GanttTooltip';
+import GanttDragReadout from './GanttDragReadout';
 import GanttContextMenu from './GanttContextMenu';
 import GanttRibbon from './GanttRibbon';
 import GanttColumnMenu from './GanttColumnMenu';
@@ -181,7 +182,9 @@ export default function GanttView() {
   const [editingCell, setEditingCell] = useState(null);
   const [editValue, setEditValue] = useState('');
   const [dragPreview, setDragPreview] = useState(null);
-  const [dragOverIndex, setDragOverIndex] = useState(null);
+  /* Destino do arrasto de linha: QUAL tarefa e de QUE lado ela vai
+     entrar — o mesmo lado que moveBlock usa, para o traço não mentir. */
+  const [dropHint, setDropHint] = useState(null);
   const [draggedTaskId, setDraggedTaskId] = useState(null);
   const [tooltip, setTooltip] = useState(null);
   const [newTaskName, setNewTaskName] = useState('');
@@ -359,7 +362,7 @@ export default function GanttView() {
     const targets = selectedTasksInOrder.filter((task) => !task.isSummary);
     if (!targets.length) return;
 
-    let working = tasks;
+    let working = allTasks;
     const updatesById = new Map();
     targets.forEach((selected) => {
       const current = working.find((task) => task.id === selected.id) || selected;
@@ -373,7 +376,7 @@ export default function GanttView() {
     if (!updates.length) return;
     await saveTasks(updates, label);
     showToast(`${targets.length} tarefa${targets.length === 1 ? '' : 's'} atualizada${targets.length === 1 ? '' : 's'}.`, 'success');
-  }, [applyAutoScheduling, saveTasks, selectedTasksInOrder, showToast, tasks]);
+  }, [applyAutoScheduling, saveTasks, selectedTasksInOrder, showToast, tasks, allTasks]);
 
   const setSelectionCalendar = useCallback((calendarId) => {
     applySelectionPatch('Alterar calendário da seleção', (task) => (
@@ -896,7 +899,7 @@ export default function GanttView() {
       'duration', 'start', 'end', 'dependencies', 'mode', 'calendar',
       'constraintType', 'constraintDate',
     ].includes(editingCell.colId);
-    await saveTasks(reschedules ? applyAutoScheduling(modified, tasks) : [modified]);
+    await saveTasks(reschedules ? applyAutoScheduling(modified, allTasks) : [modified]);
     setEditingCell(null);
 
     if (rejected) showToast(rejected, 'error');
@@ -905,7 +908,7 @@ export default function GanttView() {
     }
   }, [
     editingCell, editValue, tasks, calendarFor, activeProject,
-    predecessorFromLabel, applyAutoScheduling, updateTasksBatch, showToast,
+    predecessorFromLabel, applyAutoScheduling, updateTasksBatch, showToast, allTasks,
   ]);
 
   /* ── Arrastar barra ───────────────────────────────────────────
@@ -945,38 +948,82 @@ export default function GanttView() {
       return { taskId: task.id, startDate: origStart, endDate: addWorkingMinutes(cal, origEnd, minutes) };
     };
 
+    /* Durante o arrasto o documento inteiro é a alça: cursor travado,
+       sem seleção de texto acidental ao cruzar a planilha. */
+    const root = document.documentElement;
+    const prevCursor = root.style.cursor;
+    const prevSelect = root.style.userSelect;
+    root.style.cursor = mode === 'move' ? 'grabbing' : 'ew-resize';
+    root.style.userSelect = 'none';
+
+    const publish = (ev) => {
+      const preview = previewFor(delta);
+      setDragPreview({
+        ...preview,
+        mode,
+        deltaMinutes: delta,
+        x: ev.clientX,
+        y: ev.clientY,
+        origStart,
+        origEnd,
+      });
+    };
+
     const onMove = (ev) => {
       const next = deltaAt(ev.clientX);
       if (next === delta) return; // só re-renderiza quando o valor muda
       delta = next;
-      setDragPreview(previewFor(delta));
+      publish(ev);
     };
 
-    const onUp = async () => {
+    const cleanup = () => {
       document.removeEventListener('mousemove', onMove);
       document.removeEventListener('mouseup', onUp);
+      document.removeEventListener('keydown', onKey, true);
+      root.style.cursor = prevCursor;
+      root.style.userSelect = prevSelect;
       setDragPreview(null);
+    };
+
+    /* Esc devolve a barra ao lugar, sem gravar nada. */
+    const onKey = (ev) => {
+      if (ev.key !== 'Escape') return;
+      ev.preventDefault();
+      ev.stopPropagation();
+      delta = 0;
+      cleanup();
+    };
+
+    async function onUp() {
+      cleanup();
       if (delta === 0) return;
 
       const { startDate, endDate } = previewFor(delta);
       if (endDate < startDate) return; // resize não pode inverter a barra
 
       const modified = { ...task, startDate, endDate };
-      let becameManual = false;
+      let pinned = false;
+      /* Arrastar uma tarefa automática com predecessoras faz o que o
+         MS Project faz: grava "Não iniciar antes de" na data solta. A
+         tarefa continua seguindo a rede — só não volta para antes do
+         lugar onde o planejador a colocou. Antes ela virava MANUAL,
+         que desliga o agendamento por inteiro e era fácil de esquecer. */
       if (mode === 'move' && !isManual(task) && readDependencies(task.dependsOn).length) {
-        modified.scheduleMode = SCHEDULE_MODES.MANUAL;
-        becameManual = true;
+        modified.constraintType = 'snet';
+        modified.constraintDate = startDate;
+        pinned = true;
       }
 
-      await saveTasks(applyAutoScheduling(modified, tasks));
-      if (becameManual) {
-        showToast('Tarefa agendada manualmente — não será movida pelas predecessoras', 'info');
+      await saveTasks(applyAutoScheduling(modified, allTasks), mode === 'move' ? 'Mover tarefa' : 'Ajustar duração');
+      if (pinned) {
+        showToast(`Restrição aplicada: não iniciar antes de ${formatDateTimeShort(startDate)}`, 'info');
       }
-    };
+    }
 
     document.addEventListener('mousemove', onMove);
     document.addEventListener('mouseup', onUp);
-  }, [zoom.dayWidth, tasks, calendarFor, applyAutoScheduling, updateTasksBatch, showToast]);
+    document.addEventListener('keydown', onKey, true);
+  }, [zoom.dayWidth, allTasks, calendarFor, applyAutoScheduling, saveTasks, showToast]);
 
   const handleBarMouseDown = useCallback((e, task) => {
     if (task.isSummary) return; // resumo é calculado, não arrastável
@@ -1011,9 +1058,18 @@ export default function GanttView() {
   }, []);
 
   /* ── Reordenar linhas ───────────────────────────────────────── */
+  /* A linha arrastada e os descendentes dela: viajam juntos, esmaecem
+     juntos e não aceitam ser destino de si mesmos. */
+  const draggedBlockIds = useMemo(() => {
+    if (!draggedTaskId) return EMPTY_SET;
+    const start = allTasks.findIndex((t) => t.id === draggedTaskId);
+    if (start < 0) return EMPTY_SET;
+    return new Set(allTasks.slice(start, blockEnd(allTasks, start)).map((t) => t.id));
+  }, [draggedTaskId, allTasks]);
+
   const handleRowDrop = useCallback(async (e, targetTask) => {
     e.preventDefault();
-    setDragOverIndex(null);
+    setDropHint(null);
     if (!draggedTaskId || draggedTaskId === targetTask.id) {
       setDraggedTaskId(null);
       return;
@@ -1030,7 +1086,7 @@ export default function GanttView() {
       return;
     }
 
-    let working = tasks;
+    let working = allTasks;
     const updatesById = new Map();
     let created = 0;
     let skipped = 0;
@@ -1067,7 +1123,7 @@ export default function GanttView() {
     if (skipped) {
       showToast('Alguns vínculos foram ignorados para evitar dependência circular.', 'error');
     }
-  }, [applyAutoScheduling, saveTasks, selectedTasksInOrder, showToast, tasks]);
+  }, [applyAutoScheduling, saveTasks, selectedTasksInOrder, showToast, tasks, allTasks]);
 
   const handleUnlinkSelected = useCallback(async () => {
     if (selectedTasksInOrder.length < 2) {
@@ -1076,7 +1132,7 @@ export default function GanttView() {
     }
 
     const selected = new Set(selectedTasksInOrder.map((task) => task.id));
-    let working = tasks;
+    let working = allTasks;
     const updatesById = new Map();
     let removed = 0;
 
@@ -1102,7 +1158,7 @@ export default function GanttView() {
 
     await saveTasks([...updatesById.values()], 'Remover vínculos entre tarefas');
     showToast(`${removed} vínculo(s) removido(s) da seleção.`, 'success');
-  }, [applyAutoScheduling, saveTasks, selectedTasksInOrder, showToast, tasks]);
+  }, [applyAutoScheduling, saveTasks, selectedTasksInOrder, showToast, tasks, allTasks]);
 
   /* ── Splitter ───────────────────────────────────────────────── */
   const handleSplitterDown = useCallback((e) => {
@@ -1173,14 +1229,14 @@ export default function GanttView() {
      sem como limpar, sem como restringir à seleção e sem como ocultar.
      Uma vez gravada, cada linha ganhava uma barra fantasma permanente. */
   const baselineCount = useMemo(
-    () => tasks.filter((t) => t.baselineStart && t.baselineEnd).length,
-    [tasks]
+    () => allTasks.filter((t) => t.baselineStart && t.baselineEnd).length,
+    [allTasks]
   );
 
   const saveBaseline = (scope) => {
     const target = scope === 'selection'
-      ? tasks.filter((t) => selectedIds.has(t.id))
-      : tasks;
+      ? allTasks.filter((t) => selectedIds.has(t.id))
+      : allTasks;
     const updates = target
       .filter((t) => viewStart(t) && viewEnd(t))
       .map((t) => ({ ...t, baselineStart: viewStart(t), baselineEnd: viewEnd(t) }));
@@ -1215,8 +1271,8 @@ export default function GanttView() {
     const header = ['#', 'Tarefa', 'Duração', 'Início', 'Término', 'Modo', 'Calendário',
       '% Concluída', '% Planejada', 'Início Baseline', 'Término Baseline',
       'Recursos', 'Grupo', 'Predecessoras'];
-    const rows = tasks.map((t, i) => [
-      i + 1, t.name, durationLabel(t),
+    const rows = allTasks.map((t, i) => [
+      outline.get(t.id)?.id ?? i + 1, t.name, durationLabel(t),
       formatDateTimeShort(t.startDate), formatDateTimeShort(t.endDate),
       isManual(t) ? 'Manual' : 'Automática', calendarFor(t).name,
       clampProgress(t.progress),
@@ -1443,7 +1499,7 @@ export default function GanttView() {
     columns, gridWidth, layout, selectedIds, editingCell, collapsedIds,
     criticalIds, showCriticalPath, showBarLabels, showBaseline,
     timelineWidth,
-    dragPreview, dragOverIndex,
+    dragPreview, dropHint, draggedBlockIds,
     editValue, editInputRef, typedEditRef, predecessorLabel, successorLabel, outline,
     slackLabel, analysisDateLabel, baselineDurationLabel, varianceLabel, renderIndicators,
     durationLabel, durationInputHint, calendarLabel, calendarFor, formatMinutes,
@@ -1472,14 +1528,36 @@ export default function GanttView() {
       setDraggedTaskId(task.id);
       e.dataTransfer.effectAllowed = 'move';
       e.dataTransfer.setData('text/plain', task.id);
+      /* A imagem padrão do navegador é um recorte da célula do número —
+         um quadradinho sem assunto. Troca por uma etiqueta com o nome e
+         quantas linhas vão junto. */
+      const start = allTasks.findIndex((t) => t.id === task.id);
+      const count = start >= 0 ? blockEnd(allTasks, start) - start : 1;
+      const chip = document.createElement('div');
+      chip.className = 'gantt-drag-chip';
+      chip.textContent = count > 1 ? `${task.name}  +${count - 1}` : task.name;
+      document.body.appendChild(chip);
+      e.dataTransfer.setDragImage(chip, 14, 14);
+      requestAnimationFrame(() => chip.remove());
     },
-    onRowDragOver: (e, i) => {
+    onRowDragOver: (e, task) => {
       if (!draggedTaskId) return;
+      if (draggedBlockIds.has(task.id)) {
+        e.dataTransfer.dropEffect = 'none';
+        if (dropHint) setDropHint(null);
+        return;
+      }
       e.preventDefault();
-      if (dragOverIndex !== i) setDragOverIndex(i);
+      e.dataTransfer.dropEffect = 'move';
+      const from = allTasks.findIndex((t) => t.id === draggedTaskId);
+      const to = allTasks.findIndex((t) => t.id === task.id);
+      const side = to > from ? 'after' : 'before';
+      if (dropHint?.taskId !== task.id || dropHint?.side !== side) {
+        setDropHint({ taskId: task.id, side });
+      }
     },
     onRowDrop: handleRowDrop,
-    onRowDragEnd: () => { setDraggedTaskId(null); setDragOverIndex(null); },
+    onRowDragEnd: () => { setDraggedTaskId(null); setDropHint(null); },
   };
 
   /* Fase da faixa de fim de semana: alinha o gradiente de 7 dias ao
@@ -1722,6 +1800,7 @@ export default function GanttView() {
         />
 
         <GanttTooltip data={tooltip} ctx={ctx} />
+        <GanttDragReadout preview={dragPreview} formatMinutes={formatMinutes} />
       </div>
 
       <GanttMinimap

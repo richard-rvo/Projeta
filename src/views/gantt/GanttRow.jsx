@@ -58,7 +58,8 @@ export default function GanttRow({ task, index, rowNumber, ctx }) {
     activeCell,
     analysis,
     showSlack,
-    dragOverIndex,
+    dropHint,
+    draggedBlockIds,
     editValue,
     editInputRef,
   } = ctx;
@@ -92,7 +93,8 @@ export default function GanttRow({ task, index, rowNumber, ctx }) {
     'gantt-row',
     selected ? 'is-selected' : '',
     task.isSummary ? 'is-summary' : '',
-    dragOverIndex === index ? 'is-drop-target' : '',
+    dropHint?.taskId === task.id ? `is-drop-${dropHint.side}` : '',
+    draggedBlockIds?.has(task.id) ? 'is-drag-source' : '',
     preview ? 'is-dragging' : '',
   ]
     .filter(Boolean)
@@ -110,7 +112,7 @@ export default function GanttRow({ task, index, rowNumber, ctx }) {
         onRowDoubleClick(e, task);
       }}
       onContextMenu={(e) => onContextMenu(e, task)}
-      onDragOver={(e) => onRowDragOver(e, index)}
+      onDragOver={(e) => onRowDragOver(e, task)}
       onDrop={(e) => onRowDrop(e, task)}
       onDragEnd={onRowDragEnd}
     >
@@ -167,6 +169,9 @@ export default function GanttRow({ task, index, rowNumber, ctx }) {
                   onChange={onEditChange}
                   onCommit={onCommitEdit}
                   onCancel={onCancelEdit}
+                  /* O texto não pode saltar ao entrar em edição: o campo
+                     de Nome herda o recuo da hierarquia + o espaço da seta. */
+                  inset={col.id === 'name' ? (task.indentLevel || 0) * 14 + 18 : 0}
                 />
               ) : col.id === 'name' ? (
                 <span
@@ -238,6 +243,19 @@ export default function GanttRow({ task, index, rowNumber, ctx }) {
               left: layout.xOf(task.baselineStart, task),
               width: layout.widthOf(task.baselineStart, task.baselineEnd, task),
             }}
+          />
+        )}
+
+        {/* Silhueta do lugar de origem enquanto a barra é arrastada:
+            a referência que o olho usa para medir quanto ela andou. */}
+        {preview?.origStart && preview?.origEnd && (
+          <div
+            className="gantt-bar-ghost"
+            style={{
+              left: layout.xOf(preview.origStart, task),
+              width: layout.widthOf(preview.origStart, preview.origEnd, task),
+            }}
+            aria-hidden="true"
           />
         )}
 
@@ -332,7 +350,7 @@ export default function GanttRow({ task, index, rowNumber, ctx }) {
  * formato: o editor de data grava sem nenhuma conversão, como o
  * `type="date"` fazia antes de existir hora.
  */
-function CellEditor({ col, ctx, value, inputRef, onChange, onCommit, onCancel }) {
+function CellEditor({ col, ctx, value, inputRef, onChange, onCommit, onCancel, inset = 0 }) {
   const onKeyDown = (e) => {
     if (e.key === 'Enter') onCommit();
     if (e.key === 'Escape') onCancel();
@@ -381,6 +399,7 @@ function CellEditor({ col, ctx, value, inputRef, onChange, onCommit, onCancel })
             : 'text'
       }
       value={value}
+      style={inset ? { paddingLeft: `calc(var(--gantt-cell-px) + ${inset}px)` } : undefined}
       maxLength={col.maxLength}
       title={col.id === 'duration' ? ctx.durationInputHint : undefined}
       onChange={(e) => onChange(e.target.value)}
