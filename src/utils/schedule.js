@@ -285,6 +285,24 @@ export const CONSTRAINT_TYPES = [
     needsDate: true,
   },
   {
+    id: 'snlt',
+    label: 'Não iniciar depois de',
+    hint: 'Teto: não move a tarefa, mas avisa quando a rede a empurra além desta data',
+    needsDate: true,
+  },
+  {
+    id: 'fnet',
+    label: 'Não terminar antes de',
+    hint: 'Piso no término: a tarefa pode terminar depois, nunca antes desta data',
+    needsDate: true,
+  },
+  {
+    id: 'mfo',
+    label: 'Deve terminar em',
+    hint: 'Término fixo; o início é recuado pela duração',
+    needsDate: true,
+  },
+  {
     id: 'fnlt',
     label: 'Não terminar depois de',
     hint: 'Prazo: não move a tarefa, mas avisa quando é estourado',

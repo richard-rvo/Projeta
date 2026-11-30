@@ -39,6 +39,8 @@ export function useGanttKeyboard({
   selectedIds,
   setSelectedIds,
   onIndent,
+  onInsertTask,
+  onTypeToEdit,
   onDeleteSelected,
   onDuplicateSelected,
   onCopySelected,
@@ -90,6 +92,32 @@ export function useGanttKeyboard({
           moveCell(0, e.shiftKey ? -1 : 1, false);
         }
         return; // Enter e Escape são tratados pelo próprio input
+      }
+
+      /* Alt+Shift+→/← recua e avança, os atalhos do MS Project. */
+      if (e.altKey && e.shiftKey && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) {
+        e.preventDefault();
+        onIndent(e.key === 'ArrowRight' ? 1 : -1);
+        return;
+      }
+
+      if (e.key === 'Insert' || (mod && e.key === 'Enter')) {
+        e.preventDefault();
+        onInsertTask?.();
+        return;
+      }
+
+      /* Digitar sobre uma célula ativa começa a editá-la COM a tecla,
+         como numa planilha — não exige F2 nem duplo clique. */
+      if (!mod && !e.altKey && e.key.length === 1 && e.key !== ' ' && activeCell && onTypeToEdit) {
+        const task = tasks.find((t) => t.id === activeCell.taskId);
+        const col = columns.find((c) => c.id === activeCell.colId);
+        if (task && col?.editable && col.type !== 'select' && col.type !== 'datetime'
+          && !(task.isSummary && col.summaryLocked)) {
+          e.preventDefault();
+          onTypeToEdit(task, col, e.key);
+          return;
+        }
       }
 
       if (mod && e.key.toLowerCase() === 'c') { e.preventDefault(); onCopySelected(); return; }
@@ -147,7 +175,7 @@ export function useGanttKeyboard({
   }, [
     enabled, editingCell, activeCell, tasks, columns, selectedIds,
     moveCell, startEdit, commitEdit, cancelEdit, setSelectedIds,
-    onIndent, onDeleteSelected, onDuplicateSelected, onCopySelected,
+    onIndent, onInsertTask, onTypeToEdit, onDeleteSelected, onDuplicateSelected, onCopySelected,
     onPasteClipboard, onToggleCollapse,
   ]);
 

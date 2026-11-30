@@ -157,6 +157,29 @@ export const CONSTRAINT_OPTIONS = CONSTRAINT_TYPES.map((c) => ({
 
 export const COLUMNS = [
   {
+    /* Ícones de estado na ordem do MS Project: restrição, manual,
+       prazo estourado, concluída, notas. Só se lê, nunca se edita. */
+    id: 'indicators',
+    label: 'Indicadores',
+    headerLabel: 'i',
+    field: 'indicators',
+    width: 52,
+    align: 'center',
+    editable: false,
+    type: 'text',
+    render: (t, ctx) => ctx.renderIndicators(t),
+  },
+  {
+    id: 'wbs',
+    label: 'EDT',
+    field: 'wbs',
+    width: 64,
+    align: 'left',
+    editable: false,
+    type: 'text',
+    render: (t, ctx) => ctx.outline.get(t.id)?.wbs ?? '',
+  },
+  {
     id: 'name',
     label: 'Nome da tarefa',
     field: 'name',
@@ -247,6 +270,59 @@ export const COLUMNS = [
     editable: true,
     type: 'text',
     render: (t, ctx) => ctx.predecessorLabel(t.dependsOn),
+  },
+  {
+    id: 'successors',
+    label: 'Sucessoras',
+    field: 'successors',
+    width: 116,
+    align: 'left',
+    editable: false,
+    type: 'text',
+    render: (t, ctx) => ctx.successorLabel(t),
+  },
+  {
+    /* Folgas e datas tardias saem da análise CPM, que roda sobre o
+       projeto inteiro. Tarefa-resumo não entra na rede como nó
+       próprio no MS Project, então fica em branco aqui também. */
+    id: 'totalSlack',
+    label: 'Folga total',
+    field: 'totalSlack',
+    width: 92,
+    align: 'center',
+    editable: false,
+    type: 'text',
+    render: (t, ctx) => ctx.slackLabel(t, 'totalSlack'),
+  },
+  {
+    id: 'freeSlack',
+    label: 'Folga livre',
+    field: 'freeSlack',
+    width: 92,
+    align: 'center',
+    editable: false,
+    type: 'text',
+    render: (t, ctx) => ctx.slackLabel(t, 'freeSlack'),
+  },
+  {
+    id: 'lateStart',
+    label: 'Início atrasado',
+    field: 'lateStart',
+    width: 118,
+    align: 'center',
+    editable: false,
+    type: 'text',
+    render: (t, ctx) => ctx.analysisDateLabel(t, 'ls'),
+  },
+  {
+    id: 'lateFinish',
+    label: 'Término atrasado',
+    field: 'lateFinish',
+    width: 118,
+    align: 'center',
+    editable: false,
+    type: 'text',
+    render: (t, ctx) => ctx.analysisDateLabel(t, 'lf'),
   },
   {
     id: 'mode',
@@ -347,6 +423,37 @@ export const COLUMNS = [
     type: 'datetime',
     render: (t) => formatDateTimeShort(t.baselineEnd),
   },
+  {
+    id: 'baselineDuration',
+    label: 'Duração base',
+    field: 'baselineDuration',
+    width: 92,
+    align: 'center',
+    editable: false,
+    type: 'text',
+    render: (t, ctx) => ctx.baselineDurationLabel(t),
+  },
+  {
+    /* Positivo = termina depois do que foi gravado na linha de base. */
+    id: 'finishVariance',
+    label: 'Variação do término',
+    field: 'finishVariance',
+    width: 104,
+    align: 'center',
+    editable: false,
+    type: 'text',
+    render: (t, ctx) => ctx.varianceLabel(t, 'end'),
+  },
+  {
+    id: 'startVariance',
+    label: 'Variação do início',
+    field: 'startVariance',
+    width: 104,
+    align: 'center',
+    editable: false,
+    type: 'text',
+    render: (t, ctx) => ctx.varianceLabel(t, 'start'),
+  },
 ];
 
 /* ── Layout de colunas, por projeto ───────────────────────────────
@@ -357,7 +464,7 @@ export const COLUMNS = [
    `name` é sempre a primeira e não pode ser removida: sem ela a
    planilha vira uma tabela de números sem assunto.               */
 
-export const DEFAULT_COLUMN_ORDER = ['name', 'duration', 'start', 'end', 'progress', 'dependencies'];
+export const DEFAULT_COLUMN_ORDER = ['indicators', 'name', 'duration', 'start', 'end', 'progress', 'dependencies'];
 
 const LAYOUT_KEY = (projectId) => `projeta_gantt_cols_${projectId}`;
 

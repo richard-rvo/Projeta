@@ -58,3 +58,16 @@ describe('dependencies — nomenclatura e entrada MS Project pt-BR', () => {
     ]);
   });
 });
+
+describe('defasagem com unidade', () => {
+  const rows = [{ id: 'a' }, { id: 'b' }, { id: 'c' }];
+  it('converte horas e minutos em dias úteis pela jornada', () => {
+    const { deps, invalid } = parseDependencyInput('1+4h; 2II-1,5d; 1TT+90m', rows, 'c', { minutesPerDay: 480 });
+    expect(invalid).toEqual([]);
+    expect(deps.map((d) => d.lag)).toEqual([0.5, -1.5, 0.1875]);
+  });
+  it('exibe fração de dia em horas e o resto em dias', () => {
+    expect(formatDependency({ type: 'FS', lag: 0.5 }, 1, { minutesPerDay: 480 })).toBe('1+4h');
+    expect(formatDependency({ type: 'SS', lag: -1.5 }, 2)).toBe('2II-1,5d');
+  });
+});

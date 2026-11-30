@@ -1,4 +1,5 @@
 import React from 'react';
+import { Info } from 'lucide-react';
 import { Checkbox } from '@/components/ui/checkbox';
 import { getDayOfWeekChar, formatDateShort } from '../../utils/schedule';
 import { MONTH_BAND_H, TICK_BAND_H } from './ganttConfig';
@@ -59,7 +60,9 @@ export default function GanttHeader({
             title={`${col.label} — botão direito para opções`}
             onContextMenu={(e) => onColumnMenu?.(e, col)}
           >
-            {col.label}
+            {col.id === 'indicators'
+              ? <Info size={13} strokeWidth={2} aria-label={col.label} />
+              : col.label}
             {onResizeColumn && !col.grow && (
               <span
                 className="gantt-col-grip"

@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { EyeOff, ArrowLeftToLine, ArrowRightToLine, Check } from 'lucide-react';
 
 /* ═══════════════════════════════════════════════════════════════
@@ -15,6 +15,9 @@ import { EyeOff, ArrowLeftToLine, ArrowRightToLine, Check } from 'lucide-react';
 
 export default function GanttColumnMenu({ data, onClose, actions }) {
   const ref = useRef(null);
+  const [query, setQuery] = useState('');
+
+  useEffect(() => { setQuery(''); }, [data]);
 
   useEffect(() => {
     if (!data) return undefined;
@@ -32,7 +35,11 @@ export default function GanttColumnMenu({ data, onClose, actions }) {
 
   if (!data) return null;
 
-  const { x, y, column, available } = data;
+  const { x, y, column, available: all } = data;
+  const needle = query.trim().toLocaleLowerCase('pt-BR');
+  const available = needle
+    ? all.filter((col) => col.label.toLocaleLowerCase('pt-BR').includes(needle))
+    : all;
   const run = (fn) => () => { onClose(); fn(); };
 
   const WIDTH = 246;
@@ -65,10 +72,23 @@ export default function GanttColumnMenu({ data, onClose, actions }) {
         <span className="flex-1 text-left">Ajustar largura</span>
       </button>
 
-      {available.length > 0 && (
+      {all.length > 0 && (
         <>
           <div className="gantt-ctx-sep" />
           <div className="gantt-ctx-title">Inserir coluna</div>
+          {all.length > 6 && (
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Buscar campo"
+              aria-label="Buscar coluna para inserir"
+              className="mx-1 mb-1 h-7 w-[calc(100%-0.5rem)] rounded-[5px] border border-line bg-surface-2 px-2 text-small text-text-1 outline-none placeholder:text-text-3 focus:border-brand"
+            />
+          )}
+          {!available.length && (
+            <p className="px-2 py-1.5 text-small text-text-3">Nenhum campo com “{query.trim()}”.</p>
+          )}
           <div className="max-h-56 overflow-auto">
             {available.map((col) => (
               <div key={col.id} className="flex items-center gap-0.5">

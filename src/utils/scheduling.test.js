@@ -545,6 +545,60 @@ describe('restrições', () => {
   });
 });
 
+describe('restrições de término e teto de início', () => {
+  it('MFO fixa o término e recua o início pela duração', () => {
+    const tasks = [
+      task('A', `${SEG}T08:00`, `${SEG}T17:00`),
+      task('B', `${SEG}T08:00`, `${SEG}T17:00`, {
+        dependsOn: link('A'),
+        constraintType: 'mfo',
+        constraintDate: '2026-08-21T17:00',
+      }),
+    ];
+    const r = schedule(tasks, 'A');
+    expect(r.get('B').endDate).toBe('2026-08-21T17:00');
+    expect(r.get('B').startDate).toBe('2026-08-21T08:00');
+  });
+
+  it('FNET empurra o término para o piso, mas não puxa para trás', () => {
+    const tasks = [
+      task('A', `${SEG}T08:00`, `${SEG}T17:00`),
+      task('B', `${SEG}T08:00`, `${SEG}T17:00`, {
+        dependsOn: link('A'),
+        constraintType: 'fnet',
+        constraintDate: '2026-08-20T17:00',
+      }),
+    ];
+    const r = schedule(tasks, 'A');
+    expect(r.get('B').endDate).toBe('2026-08-20T17:00');
+  });
+
+  it('SNLT não move a tarefa — mede o estouro do início', () => {
+    const tasks = [
+      task('A', `${SEG}T08:00`, `${SEX}T17:00`),
+      task('B', `${SEG2}T08:00`, `${SEG2}T17:00`, {
+        dependsOn: link('A'),
+        constraintType: 'snlt',
+        constraintDate: '2026-08-12T08:00',
+      }),
+    ];
+    const analysis = analyseSchedule(tasks, project);
+    expect(analysis.byId.get('B').deadlineMinutes).toBeGreaterThan(0);
+  });
+
+  it('data fixa zera a folga total', () => {
+    const tasks = [
+      task('A', `${SEG}T08:00`, `${SEX}T17:00`),
+      task('B', `${SEG}T08:00`, `${SEG}T17:00`, {
+        constraintType: 'mso',
+        constraintDate: `${SEG}T08:00`,
+      }),
+    ];
+    const analysis = analyseSchedule(tasks, project);
+    expect(analysis.byId.get('B').totalSlack).toBe(0);
+  });
+});
+
 describe('manual continua imóvel, e a cadeia atravessa', () => {
   it('não é puxada de volta, mas as sucessoras dela são recalculadas', () => {
     const tasks = [

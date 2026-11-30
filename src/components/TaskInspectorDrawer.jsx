@@ -427,8 +427,9 @@ export default function TaskInspectorDrawer() {
               <p className="mt-1.5 flex items-start gap-1.5 rounded-[6px] bg-sched-late-soft px-2 py-1.5 text-micro text-sched-late">
                 <AlertTriangle size={12} className="mt-px shrink-0" />
                 <span>
-                  Termina {formatDuration(deadlineMinutes, calendar)} depois do
-                  prazo. O cronograma não foi alterado — o prazo é um aviso.
+                  {constraint?.type === 'snlt' ? 'Começa' : 'Termina'}{' '}
+                  {formatDuration(deadlineMinutes, calendar)} depois do
+                  limite. O cronograma não foi alterado — o limite é um aviso.
                 </span>
               </p>
             )}

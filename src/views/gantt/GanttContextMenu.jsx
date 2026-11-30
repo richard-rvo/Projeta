@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { readDependencies } from '../../utils/dependencies';
 import {
   Indent, Outdent, Copy, ClipboardPaste, CopyPlus, Trash2, Link2, Link2Off, PenLine,
+  ListPlus,
 } from 'lucide-react';
 
 /* ═══════════════════════════════════════════════════════════════
@@ -42,8 +43,9 @@ export default function GanttContextMenu({ data, onClose, actions, selectionCoun
   const items = [
     { icon: PenLine, label: 'Abrir detalhes', onSelect: run(() => actions.openDetails(data.task)), hidden: plural },
     { separator: true },
-    { icon: Indent, label: 'Indentar', hint: 'Tab', onSelect: run(() => actions.indent(1)) },
-    { icon: Outdent, label: 'Desindentar', hint: '⇧Tab', onSelect: run(() => actions.indent(-1)) },
+    { icon: ListPlus, label: 'Inserir tarefa acima', hint: 'Insert', onSelect: run(actions.insertTask), hidden: plural },
+    { icon: Indent, label: 'Recuar tarefa', hint: 'Tab', onSelect: run(() => actions.indent(1)) },
+    { icon: Outdent, label: 'Avançar tarefa', hint: '⇧Tab', onSelect: run(() => actions.indent(-1)) },
     { separator: true },
     { icon: Copy, label: plural ? 'Copiar tarefas' : 'Copiar', hint: '⌘C', onSelect: run(actions.copy) },
     { icon: ClipboardPaste, label: 'Colar', hint: '⌘V', onSelect: run(actions.paste) },
@@ -81,7 +83,7 @@ export default function GanttContextMenu({ data, onClose, actions, selectionCoun
 
   /* Vira para dentro da janela quando abre perto da borda. */
   const MENU_W = 232;
-  const MENU_H = plural ? 360 : 300;
+  const MENU_H = plural ? 360 : 336;
   const left = Math.min(data.x, window.innerWidth - MENU_W - 8);
   const top = Math.min(data.y, window.innerHeight - MENU_H - 8);
 

@@ -234,7 +234,7 @@ export function analyseSchedule(tasks, project) {
       earliest = maxDate(earliest, req);
     });
 
-    earliest = applyConstraint(task, earliest, cal) || task.startDate;
+    earliest = applyConstraint(task, earliest, cal, node.duration) || task.startDate;
 
     if (isManual(task)) {
       /* Manual fica onde o planejador colocou. O que a análise faz é
@@ -245,7 +245,7 @@ export function analyseSchedule(tasks, project) {
       if (earliest && earliest > task.startDate) {
         node.violationMinutes = workingMinutesBetween(cal, task.startDate, earliest);
       }
-      node.deadlineMinutes = deadlineOverrun(task, node.ef, cal);
+      node.deadlineMinutes = deadlineOverrun(task, node.ef, cal, node.es);
       continue;
     }
 
@@ -253,7 +253,7 @@ export function analyseSchedule(tasks, project) {
       ? earliest
       : snapForward(cal, earliest);
     node.ef = addWorkingMinutes(cal, node.es, node.duration);
-    node.deadlineMinutes = deadlineOverrun(task, node.ef, cal);
+    node.deadlineMinutes = deadlineOverrun(task, node.ef, cal, node.es);
   }
 
   const projectStart = [...byId.values()].map((n) => n.es).sort()[0];
@@ -273,6 +273,10 @@ export function analyseSchedule(tasks, project) {
     }
 
     node.lf = latestFinish || projectFinish;
+    /* Restrição também limita o MAIS TARDE, como no MS Project: uma
+       data fixa não tem para onde escorregar, e um teto (SNLT/FNLT)
+       consome a folga que sobraria até o fim do projeto. */
+    node.lf = applyLateConstraint(source.get(id), node, cal);
     node.ls = addWorkingMinutes(cal, node.lf, -node.duration);
   }
 
@@ -328,20 +332,51 @@ export function analyseSchedule(tasks, project) {
    tarefa — mexer nas datas para caber num prazo seria inventar um
    plano que ninguém decidiu. Ele vira medida, em deadlineOverrun. */
 
-function applyConstraint(task, earliest, cal) {
+function applyConstraint(task, earliest, cal, duration = 0) {
   const c = constraintOf(task);
   if (!c) return earliest;
   if (c.type === 'mso') return snapForward(cal, c.date);
   if (c.type === 'snet') return maxDate(earliest, snapForward(cal, c.date));
+  /* Término fixo ou piso de término viram início pela duração útil. */
+  if (c.type === 'mfo') return addWorkingMinutes(cal, snapBackward(cal, c.date), -duration);
+  if (c.type === 'fnet') {
+    return maxDate(earliest, addWorkingMinutes(cal, snapBackward(cal, c.date), -duration));
+  }
   return earliest;
 }
 
-/** Quanto o término passa do prazo FNLT, em tempo útil. */
-function deadlineOverrun(task, finish, cal) {
+function applyLateConstraint(task, node, cal) {
   const c = constraintOf(task);
-  if (!c || c.type !== 'fnlt' || !finish) return 0;
-  if (finish <= c.date) return 0;
-  return workingMinutesBetween(cal, c.date, finish);
+  if (!c || !node.lf) return node.lf;
+  switch (c.type) {
+    case 'mso':
+    case 'mfo':
+      return minDate(node.lf, node.ef);
+    case 'fnlt':
+      return minDate(node.lf, maxDate(node.ef, c.date));
+    case 'snlt':
+      return minDate(node.lf, maxDate(node.ef, addWorkingMinutes(cal, c.date, node.duration)));
+    default:
+      return node.lf;
+  }
+}
+
+/**
+ * Quanto a tarefa passa do teto da restrição, em tempo útil: término
+ * além do FNLT ou início além do SNLT. Prazo não move tarefa — mexer
+ * nas datas para caber nele seria inventar um plano que ninguém
+ * decidiu —, então vira medida e aviso.
+ */
+function deadlineOverrun(task, finish, cal, start) {
+  const c = constraintOf(task);
+  if (!c) return 0;
+  if (c.type === 'fnlt' && finish && finish > c.date) {
+    return workingMinutesBetween(cal, c.date, finish);
+  }
+  if (c.type === 'snlt' && start && start > c.date) {
+    return workingMinutesBetween(cal, c.date, start);
+  }
+  return 0;
 }
 
 /* ── Auxiliares ────────────────────────────────────────────────── */

@@ -4,12 +4,12 @@ import React, {
 import { AppContext } from '../../context/AppContext';
 import ConfirmDialog from '../../components/ConfirmDialog';
 import {
-  AlertCircle, Plus,
+  AlertCircle, CalendarClock, CheckCircle2, Pin, Plus, StickyNote,
 } from 'lucide-react';
 
 import {
   addDays, daysBetween, durationDays, today, dateOf, formatDateShort,
-  formatDateTimeShort, clampProgress, isManual, SCHEDULE_MODES, CONSTRAINT_NONE,
+  formatDateTimeShort, clampProgress, isManual, SCHEDULE_MODES, CONSTRAINT_NONE, CONSTRAINT_TYPES,
 } from '../../utils/schedule';
 import {
   calendarOf, calendarsOf, defaultCalendarOf, durationDisplayOf, durationInputUnitOf, rebaseTaskCalendar, workdayEnd,
@@ -52,6 +52,9 @@ import GanttColumnMenu from './GanttColumnMenu';
 import GanttGroupRow from './GanttGroupRow';
 import GanttMinimap from './GanttMinimap';
 import { useGanttRows, EMPTY_FILTERS } from './useGanttFilters';
+import {
+  buildOutline, blockEnd, moveBlock, openSlot,
+} from './outline';
 
 const EMPTY_SET = new Set();
 const PRINT_TIMELINE_TARGET_W = {
@@ -183,6 +186,9 @@ export default function GanttView() {
 
   const scrollerRef = useRef(null);
   const editInputRef = useRef(null);
+  /* Edição aberta por digitação: o caractere já está no campo e não
+     pode ser selecionado, senão a tecla seguinte o apaga. */
+  const typedEditRef = useRef(false);
   const newTaskRef = useRef(null);
   const didInitialScroll = useRef(false);
   const selectionAnchorRef = useRef(null);
@@ -218,12 +224,17 @@ export default function GanttView() {
   );
 
   const tasks = useProjectTasks(state.tasks, state.activeProjectId, collapsedIds, activeProject);
+  /* O projeto inteiro, sem colapso: dono do ID, da EDT e da análise.
+     Recolher um grupo é só exibição — não pode renumerar predecessoras
+     nem tirar tarefas da rede do caminho crítico. */
+  const allTasks = useProjectTasks(state.tasks, state.activeProjectId, EMPTY_SET, activeProject);
+  const outline = useMemo(() => buildOutline(allTasks), [allTasks]);
   const applyAutoScheduling = useAutoScheduling(activeProject);
   const viewport = useScrollViewport(scrollerRef);
 
   /* Análise CPM completa: sempre calculada, porque a folga alimenta a
      barra fantasma mesmo com o caminho crítico desligado. */
-  const analysis = useScheduleAnalysis(tasks, activeProject);
+  const analysis = useScheduleAnalysis(allTasks, activeProject);
   const criticalIds = showCriticalPath ? analysis.criticalIds : EMPTY_SET;
   const mainMinSpanDays = useMemo(() => {
     const visibleTimelineWidth = Math.max(0, viewport.width - gridWidth);
@@ -454,29 +465,112 @@ export default function GanttView() {
 
   /* Predecessoras são exibidas como número de linha, não como id. */
   /* "2+3; 4II" — número da linha, tipo opcional e defasagem. TI é implícito. */
+  const projectMinutesPerDay = useMemo(() => minutesPerDay(projectCalendar), [projectCalendar]);
+
   const predecessorLabel = useCallback((dependsOn) => {
     return readDependencies(dependsOn)
       .map((dep) => {
-        const index = tasks.findIndex((t) => t.id === dep.id);
-        return index >= 0 ? formatDependency(dep, index + 1) : null;
+        const id = outline.get(dep.id)?.id;
+        return id ? formatDependency(dep, id, { minutesPerDay: projectMinutesPerDay }) : null;
       })
       .filter(Boolean)
-      .join(', ');
-  }, [tasks]);
+      .join('; ');
+  }, [outline, projectMinutesPerDay]);
+
+  const successorLabel = useCallback(
+    (task) => predecessorLabel(outline.get(task.id)?.successors),
+    [outline, predecessorLabel]
+  );
+
+  /* ── Campos derivados das colunas do MS Project ──────────────── */
+  const slackLabel = useCallback((task, key) => {
+    if (task.isSummary) return '';
+    const node = analysis.byId.get(task.id);
+    return node ? formatMinutes(Math.max(0, node[key] || 0)) : '';
+  }, [analysis, formatMinutes]);
+
+  const analysisDateLabel = useCallback((task, key) => {
+    if (task.isSummary) return '';
+    const node = analysis.byId.get(task.id);
+    return node?.[key] ? formatDateTimeShort(node[key]) : '';
+  }, [analysis]);
+
+  const baselineDurationLabel = useCallback((task) => {
+    if (!task.baselineStart || !task.baselineEnd) return '';
+    return formatMinutes(workingMinutesBetween(calendarFor(task), task.baselineStart, task.baselineEnd));
+  }, [calendarFor, formatMinutes]);
+
+  /* Variação = atual − linha de base, em tempo útil, com sinal. */
+  const varianceLabel = useCallback((task, edge) => {
+    const base = edge === 'start' ? task.baselineStart : task.baselineEnd;
+    const current = edge === 'start' ? viewStart(task) : viewEnd(task);
+    if (!base || !current) return '';
+    const cal = calendarFor(task);
+    const minutes = current >= base
+      ? workingMinutesBetween(cal, base, current)
+      : -workingMinutesBetween(cal, current, base);
+    if (!minutes) return formatMinutes(0);
+    return `${minutes > 0 ? '+' : '−'}${formatMinutes(Math.abs(minutes))}`;
+  }, [calendarFor, formatMinutes]);
+
+  const renderIndicators = useCallback((task) => {
+    if (task.isProjectSummary) return null;
+    const items = [];
+    const node = analysis.byId.get(task.id);
+    const constraint = !task.isSummary && task.constraintType && task.constraintType !== CONSTRAINT_NONE
+      ? CONSTRAINT_TYPES.find((c) => c.id === task.constraintType)
+      : null;
+    if (constraint && task.constraintDate) {
+      items.push({
+        key: 'constraint',
+        Icon: CalendarClock,
+        tone: node?.deadlineMinutes > 0 ? 'is-late' : '',
+        title: `${constraint.label} ${formatDateTimeShort(task.constraintDate)}`
+          + (node?.deadlineMinutes > 0 ? ` — estourado em ${formatMinutes(node.deadlineMinutes)}` : ''),
+      });
+    }
+    if (!task.isSummary && isManual(task)) {
+      items.push({
+        key: 'manual',
+        Icon: Pin,
+        tone: node?.violationMinutes > 0 ? 'is-late' : '',
+        title: node?.violationMinutes > 0
+          ? `Agendada manualmente, ${formatMinutes(node.violationMinutes)} antes do que a predecessora permite`
+          : 'Agendada manualmente',
+      });
+    }
+    if (viewProgress(task) >= 100) {
+      items.push({ key: 'done', Icon: CheckCircle2, tone: 'is-done', title: 'Concluída' });
+    }
+    if (task.notes?.trim()) {
+      items.push({ key: 'notes', Icon: StickyNote, tone: '', title: task.notes.trim().slice(0, 240) });
+    }
+    if (!items.length) return null;
+    return (
+      <span className="gantt-indicators">
+        {items.map(({ key, Icon, tone, title }) => (
+          <span key={key} className={`gantt-indicator ${tone}`} title={title} aria-label={title}>
+            <Icon size={13} strokeWidth={2} />
+          </span>
+        ))}
+      </span>
+    );
+  }, [analysis, formatMinutes]);
 
   /* Devolve o que ACEITOU e o que recusou, para a UI poder dizer.
      Recusar em silêncio é o que fazia a coluna Pred. parecer quebrada. */
   const predecessorFromLabel = useCallback((label, selfId) => {
-    const { deps, invalid } = parseDependencyInput(label, tasks, selfId);
+    const { deps, invalid } = parseDependencyInput(label, allTasks, selfId, {
+      minutesPerDay: projectMinutesPerDay,
+    });
     const cyclic = [];
     const accepted = deps.filter((dep) => {
-      if (!wouldCreateCycle(dep.id, selfId, tasks)) return true;
-      const row = tasks.findIndex((t) => t.id === dep.id);
-      cyclic.push(String(row + 1));
+      if (!wouldCreateCycle(dep.id, selfId, allTasks)) return true;
+      cyclic.push(String(outline.get(dep.id)?.id ?? '?'));
       return false;
     });
     return { deps: accepted, invalid, cyclic };
-  }, [tasks]);
+  }, [allTasks, outline, projectMinutesPerDay]);
 
   /* ── Scroll inicial até hoje ──────────────────────────────────
      Só depois que as tarefas chegam. As tarefas vêm do IndexedDB de
@@ -900,23 +994,10 @@ export default function GanttView() {
       return;
     }
 
-    const draggedIndex = tasks.findIndex((task) => task.id === draggedTaskId);
-    const targetIndex = tasks.findIndex((task) => task.id === targetTask.id);
-    if (draggedIndex < 0 || targetIndex < 0) {
-      setDraggedTaskId(null);
-      return;
-    }
-
-    const reordered = [...tasks];
-    const [moved] = reordered.splice(draggedIndex, 1);
-    reordered.splice(targetIndex, 0, moved);
-
-    const updates = reordered
-      .map((t, i) => (t.order !== i ? { ...t, order: i } : null))
-      .filter(Boolean);
-    if (updates.length) await saveTasks(updates);
+    const updates = moveBlock(allTasks, draggedTaskId, targetTask.id);
+    if (updates.length) await saveTasks(updates, 'Mover tarefa');
     setDraggedTaskId(null);
-  }, [draggedTaskId, saveTasks, tasks]);
+  }, [draggedTaskId, saveTasks, allTasks]);
 
   const handleLinkSelected = useCallback(async () => {
     if (selectedTasksInOrder.length < 2) {
@@ -1021,6 +1102,26 @@ export default function GanttView() {
     (name, order) => buildNewTask(activeProject, { name, order }),
     [activeProject]
   );
+
+  /* Insert do MS Project: a tarefa nova nasce NO LUGAR da linha ativa,
+     no mesmo nível dela, e empurra o resto para baixo. Sem linha
+     ativa, vai para o fim. */
+  const handleInsertTask = useCallback(async () => {
+    const anchorId = activeCell?.taskId || [...selectedIds][0];
+    const index = anchorId ? allTasks.findIndex((t) => t.id === anchorId) : -1;
+    const at = index >= 0 ? index : allTasks.length;
+    const { updates, order } = openSlot(allTasks, at);
+    if (updates.length) await saveTasks(updates, 'Inserir tarefa');
+    const task = {
+      ...buildTask('Nova tarefa', order),
+      indentLevel: index >= 0 ? allTasks[index].indentLevel || 0 : 0,
+    };
+    await addTask(task);
+    setSelectedIds(new Set([task.id]));
+    const nameCol = columns.find((c) => c.id === 'name');
+    setActiveCell({ taskId: task.id, colId: 'name' });
+    if (nameCol) setTimeout(() => startEdit(task, nameCol), 30);
+  }, [activeCell, selectedIds, allTasks, saveTasks, buildTask, addTask, columns, startEdit]);
 
   const handleAddTask = useCallback(async (e) => {
     if (e.key !== 'Enter' || !newTaskName.trim()) return;
@@ -1212,16 +1313,26 @@ export default function GanttView() {
     if (!source.length) return;
     /* Cópias entram sem dependências: os ids referenciados apontam
        para as tarefas originais e a cópia herdaria vínculos errados. */
+    /* Cola logo abaixo do bloco da última tarefa selecionada, como o
+       MS Project — não no fim do projeto, longe de onde se trabalhava. */
+    const anchorIndex = Math.max(
+      -1,
+      ...source.map((t) => allTasks.findIndex((x) => x.id === t.id)),
+      ...[...selectedIds].map((id) => allTasks.findIndex((x) => x.id === id)),
+    );
+    const at = anchorIndex >= 0 ? blockEnd(allTasks, anchorIndex) : allTasks.length;
+    const { updates, order } = openSlot(allTasks, at, source.length);
+    if (updates.length) await saveTasks(updates, 'Colar tarefas');
     const clones = source.map((t, i) => ({
-      ...t,
+      ...stripComputed(t),
       id: generateId(),
       name: `${t.name} (cópia)`,
       dependsOn: [],
-      order: tasks.length + i,
+      order: order + i,
     }));
     await addTasks(clones);
     setSelectedIds(new Set(clones.map((c) => c.id)));
-  }, [tasks.length, addTasks]);
+  }, [allTasks, selectedIds, saveTasks, addTasks]);
 
   const handlePaste = useCallback(() => pasteTasks(clipboardRef.current), [pasteTasks]);
   const handleDuplicate = useCallback(() => pasteTasks(targetTasks()), [pasteTasks, targetTasks]);
@@ -1284,6 +1395,12 @@ export default function GanttView() {
     cancelEdit: () => setEditingCell(null),
     selectedIds, setSelectedIds,
     onIndent: handleIndent,
+    onInsertTask: handleInsertTask,
+    onTypeToEdit: (task, col, char) => {
+      typedEditRef.current = true;
+      startEdit(task, col);
+      setEditValue(char);
+    },
     onDeleteSelected: handleDeleteSelected,
     onDuplicateSelected: handleDuplicate,
     onCopySelected: handleCopy,
@@ -1302,7 +1419,8 @@ export default function GanttView() {
     criticalIds, showCriticalPath, showBarLabels, showBaseline,
     timelineWidth,
     dragPreview, dragOverIndex,
-    editValue, editInputRef, predecessorLabel,
+    editValue, editInputRef, typedEditRef, predecessorLabel, successorLabel, outline,
+    slackLabel, analysisDateLabel, baselineDurationLabel, varianceLabel, renderIndicators,
     durationLabel, durationInputHint, calendarLabel, calendarFor, formatMinutes,
     calendars, projectCalendarName: projectCalendar.name,
     analysis,
@@ -1402,6 +1520,7 @@ export default function GanttView() {
         onUndo={undo}
         onRedo={redo}
         onNewTask={() => newTaskRef.current?.focus()}
+        onInsertTask={handleInsertTask}
         onExcel={exportToExcel}
         onPdf={exportToPdf}
         orientation={printOrientation}
@@ -1534,7 +1653,7 @@ export default function GanttView() {
                     key={row.id}
                     task={row.task}
                     index={vRows.start + i}
-                    rowNumber={(tasks.findIndex((task) => task.id === row.task.id) + 1) || undefined}
+                    rowNumber={outline.get(row.task.id)?.id}
                     ctx={ctx}
                   />
                 )
@@ -1601,6 +1720,7 @@ export default function GanttView() {
         actions={{
           openDetails: (task) => openTaskInspector(task.id),
           indent: handleIndent,
+          insertTask: handleInsertTask,
           copy: handleCopy,
           paste: handlePaste,
           duplicate: handleDuplicate,

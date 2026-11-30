@@ -4,7 +4,7 @@ import {
   Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue,
 } from '@/components/ui/select';
 import { Checkbox } from '@/components/ui/checkbox';
-import { isMilestone, isManual } from '../../utils/schedule';
+import { isMilestone, isManual, formatDateTimeShort } from '../../utils/schedule';
 import {
   viewStart, viewEnd, viewProgress, stageOf, isLate,
 } from '../../utils/taskState';
@@ -83,6 +83,10 @@ export default function GanttRow({ task, index, rowNumber, ctx }) {
   const manual = isManual(task);
   const late = isLate({ ...task, endDate });
   const violation = analysis?.byId?.get(task.id)?.violationMinutes ?? 0;
+  const overrun = analysis?.byId?.get(task.id)?.deadlineMinutes ?? 0;
+  const deadline = !task.isSummary && task.constraintType === 'fnlt' && task.constraintDate
+    ? task.constraintDate
+    : null;
 
   const rowClass = [
     'gantt-row',
@@ -209,6 +213,20 @@ export default function GanttRow({ task, index, rowNumber, ctx }) {
               width: slackDays * layout.dayWidth,
             }}
             title={'Folga total: ' + slackDays + ' dia(s) úteis'}
+          />
+        )}
+
+        {/* Prazo (FNLT): a seta de data-limite do MS Project. Fica na
+            borda do dia-limite e só muda de cor — nunca de lugar —
+            quando a barra o atravessa. */}
+        {deadline && (
+          <span
+            className={`gantt-deadline ${overrun > 0 ? 'is-overrun' : ''}`}
+            style={{ left: layout.xOf(deadline, task) + (layout.subday ? 0 : layout.dayWidth) }}
+            title={overrun > 0
+              ? `Prazo ${formatDateTimeShort(deadline)} estourado em ${ctx.formatMinutes(overrun)}`
+              : `Prazo: ${formatDateTimeShort(deadline)}`}
+            aria-label={`Prazo ${formatDateTimeShort(deadline)}`}
           />
         )}
 
@@ -366,6 +384,12 @@ function CellEditor({ col, ctx, value, inputRef, onChange, onCommit, onCancel })
       title={col.id === 'duration' ? ctx.durationInputHint : undefined}
       onChange={(e) => onChange(e.target.value)}
       onFocus={(e) => {
+        if (ctx.typedEditRef?.current) {
+          ctx.typedEditRef.current = false;
+          const end = e.target.value.length;
+          if (e.target.setSelectionRange && col.type !== 'number') e.target.setSelectionRange(end, end);
+          return;
+        }
         if (col.type === 'text') e.target.select();
       }}
       onBlur={() => onCommit()}

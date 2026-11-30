@@ -35,11 +35,28 @@ export function dependencyTypeCode(type) {
   return UI_CODE_BY_TYPE.get(normalizeDependencyType(type)) || 'TI';
 }
 
+/* Ponto e vírgula sempre separa. Vírgula também separa — células e
+   backups antigos usam "1, 2" — EXCETO quando é a vírgula decimal de
+   uma defasagem: em "2II-1,5d" ela vem logo depois de um sinal e
+   dígitos e antes de outro dígito. */
 function splitDependencyTokens(value) {
-  return String(value)
-    .split(/[;,]/)
-    .map((raw) => raw.trim())
-    .filter(Boolean);
+  const text = String(value);
+  const tokens = [];
+  let current = '';
+  for (let i = 0; i < text.length; i += 1) {
+    const ch = text[i];
+    const decimalComma = ch === ','
+      && /[+-]\s*\d+$/.test(current)
+      && /\d/.test(text[i + 1] || '');
+    if (ch === ';' || (ch === ',' && !decimalComma)) {
+      tokens.push(current);
+      current = '';
+    } else {
+      current += ch;
+    }
+  }
+  tokens.push(current);
+  return tokens.map((raw) => raw.trim()).filter(Boolean);
 }
 
 /** Normaliza qualquer forma de `dependsOn` para a lista canônica. */
@@ -68,7 +85,7 @@ export function readDependencies(dependsOn) {
 
 function parseToken(token) {
   if (!token) return null;
-  const match = token.match(new RegExp(`^(.*?)(?:(${TYPE_PATTERN}))?(?:([+-]\\d+))?$`, 'i'));
+  const match = token.match(new RegExp(`^(.*?)(?:(${TYPE_PATTERN}))?(?:([+-]\\d+(?:[.,]\\d+)?))?$`, 'i'));
   if (!match) return { id: token, type: 'FS', lag: 0 };
 
   const id = (match[1] || '').trim();
@@ -76,7 +93,7 @@ function parseToken(token) {
   return {
     id,
     type: normalizeDependencyType(match[2]),
-    lag: match[3] ? parseInt(match[3], 10) : 0,
+    lag: match[3] ? parseFloat(match[3].replace(',', '.')) : 0,
   };
 }
 
@@ -90,28 +107,66 @@ export function dependencyIds(dependsOn) {
   return readDependencies(dependsOn).map((d) => d.id);
 }
 
+const DEFAULT_MINUTES_PER_DAY = 480;
+
+/**
+ * Defasagem para exibição. Guardada em DIAS ÚTEIS (podendo ser
+ * fracionária); exibida como o MS Project: dia inteiro sem sufixo
+ * ("+2"), fração de dia em horas ("+4h") e o resto em dias ("+1,5d").
+ */
+export function formatLag(lag, minutesPerDay = DEFAULT_MINUTES_PER_DAY) {
+  if (!lag) return '';
+  const sign = lag > 0 ? '+' : '-';
+  const abs = Math.abs(lag);
+  if (Number.isInteger(abs)) return `${sign}${abs}`;
+  const minutes = Math.round(abs * minutesPerDay);
+  if (abs < 1 && minutes % 60 === 0) return `${sign}${minutes / 60}h`;
+  if (abs < 1) return `${sign}${minutes}m`;
+  return `${sign}${String(Math.round(abs * 100) / 100).replace('.', ',')}d`;
+}
+
 /** "2+3; 4II" — TI é padrão implícito; outros tipos ficam explícitos. */
-export function formatDependency(dep, rowNumber) {
+export function formatDependency(dep, rowNumber, { minutesPerDay } = {}) {
   const base = String(rowNumber);
   const type = normalizeDependencyType(dep.type);
   const code = type === 'FS' ? '' : dependencyTypeCode(type);
-  const lag = dep.lag ? (dep.lag > 0 ? `+${dep.lag}` : `${dep.lag}`) : '';
-  return `${base}${code}${lag}`;
+  return `${base}${code}${formatLag(dep.lag, minutesPerDay)}`;
+}
+
+const LAG_UNIT_MINUTES = {
+  m: 1, min: 1,
+  h: 60, hr: 60, hora: 60, horas: 60,
+};
+
+/** "+4h" → dias úteis; sem unidade, o número já é dia. */
+function parseLag(sign, amount, unit, minutesPerDay) {
+  const value = parseFloat(String(amount).replace(',', '.'));
+  if (!Number.isFinite(value)) return 0;
+  const key = String(unit || '').toLowerCase();
+  const days = LAG_UNIT_MINUTES[key]
+    ? (value * LAG_UNIT_MINUTES[key]) / minutesPerDay
+    : value;
+  const rounded = Math.round(days * 10000) / 10000;
+  return sign === '-' ? -rounded : rounded;
 }
 
 /**
- * Converte o texto da célula ("2; 4II+1") em dependências reais.
+ * Converte o texto da célula ("2; 4II+1; 5TT-4h") em dependências reais.
  * @param {string} text
  * @param {object[]} rows tarefas na ordem exibida
  * @param {string} selfId id da própria tarefa, para recusar auto-referência
+ * @param {{minutesPerDay?: number}} [options] jornada, para converter h/m em dia
  */
-export function parseDependencyInput(text, rows, selfId) {
+export function parseDependencyInput(text, rows, selfId, { minutesPerDay = DEFAULT_MINUTES_PER_DAY } = {}) {
   const deps = [];
   const invalid = [];
   if (!text?.trim()) return { deps, invalid };
 
   splitDependencyTokens(text).forEach((token) => {
-    const match = token.match(new RegExp(`^(\\d+)\\s*(${TYPE_PATTERN})?\\s*([+-]\\s*\\d+)?\\s*(?:d|dia|dias)?$`, 'i'));
+    const match = token.match(new RegExp(
+      `^(\\d+)\\s*(${TYPE_PATTERN})?\\s*(?:([+-])\\s*(\\d+(?:[.,]\\d+)?)\\s*(d|dia|dias|h|hr|hora|horas|m|min)?)?$`,
+      'i'
+    ));
     if (!match) { invalid.push(token); return; }
 
     /* Linha fora do projeto, ou a própria tarefa: o texto está bem
@@ -124,7 +179,7 @@ export function parseDependencyInput(text, rows, selfId) {
     deps.push({
       id: task.id,
       type: normalizeDependencyType(match[2]),
-      lag: match[3] ? parseInt(match[3].replace(/\s/g, ''), 10) : 0,
+      lag: match[3] ? parseLag(match[3], match[4], match[5], minutesPerDay) : 0,
     });
   });
 
