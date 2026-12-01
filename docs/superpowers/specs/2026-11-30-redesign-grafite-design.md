@@ -50,3 +50,9 @@ informação e marcam quase tudo como crítico — então nada é prioridade.
 ## Deixado para o executor
 
 Microcopy fina, motion (springs críticos, sem bounce), dark theme derivado dos mesmos papéis.
+
+## Status (01/12/2026)
+
+P0–P5 entregues e verificados no navegador; P6 parcial: Configurações (nav neutra, sem kickers), Login (sem kickers),
+Curva S em grafite. Pendentes: Relatórios e Admin (revisão de hierarquia), Cronograma (laranja segue como seleção/foco,
+permitido), ações de atas na tela Hoje (precisa de consulta por workspace), DESIGN.md a regenerar.

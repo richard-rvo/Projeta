@@ -267,10 +267,11 @@ function ProjectTabs({ active, onSelect, openAnomalies }) {
                 aria-current={isActive ? 'page' : undefined}
                 title={`${group.label} · ${view.label}`}
                 onClick={() => onSelect(view.id)}
-                className="relative gap-1.5 px-2.5"
+                className="relative gap-1.5 px-2.5 xl:px-2"
               >
-                <Icon data-icon="inline-start" />
-                <span className="hidden xl:inline">{view.label}</span>
+                {/* Rótulo OU ícone, nunca os dois: o texto é o que se lê; o ícone só entra quando falta largura. */}
+                <Icon data-icon="inline-start" className="xl:hidden" aria-hidden />
+                <span className="sr-only xl:not-sr-only">{view.label}</span>
                 {badge > 0 && (
                   <span className="rounded-full bg-sched-late-soft px-1.5 text-micro font-semibold tabular-nums text-sched-late-ink">
                     <span className="sr-only">abertas: </span>{badge > 99 ? '99+' : badge}
@@ -302,7 +303,7 @@ function ProjectIdentity({ project, projects, onSelect, onEdit }) {
 
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button type="button" variant="ghost" size="sm" className="min-w-0 max-w-72">
+          <Button type="button" variant="ghost" size="sm" className="min-w-0 max-w-[min(30rem,34vw)]">
             <span className="truncate text-[15px] font-semibold tracking-tight text-text-1">
               {project.name}
             </span>

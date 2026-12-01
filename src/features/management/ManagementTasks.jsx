@@ -14,6 +14,7 @@ import { useOpenMinuteActions } from '../minutes/useOpenMinuteActions';
 import { isActionOverdue } from '../minutes/minuteDoc';
 import { formatDateShort, today } from '../../utils/schedule';
 import { Plus, Trash2, X } from 'lucide-react';
+import { cn } from '../../lib/utils';
 
 const statusName = (id) => MANAGEMENT_STATUSES.find((s) => s.id === id)?.label || id;
 
@@ -118,6 +119,44 @@ function ChoiceSelect({ id, value, options, onChange }) {
 const VIEW_MODES = [{ id: 'list', label: 'Lista' }, { id: 'board', label: 'Quadro' }];
 const dueLabel = (date) => (date ? formatDateShort(date) : 'Sem prazo');
 
+/* Concluídas por último; entre as abertas, mais atrasada primeiro, depois prazo. */
+function byUrgency(a, b) {
+  const done = (r) => (r.status === 'done' ? 1 : 0);
+  return done(a) - done(b) || b.lateDays - a.lateDays || (a.dueDate || '9999').localeCompare(b.dueDate || '9999');
+}
+
+/** Prazo + dono + origem, na mesma ordem em lista e quadro. */
+function RowMeta({ row, className }) {
+  const late = row.flag === 'Atrasada';
+  return <span className={cn('flex flex-wrap items-center gap-x-2 gap-y-1 text-small', className)}>
+    <span className={cn('tabular-nums', late ? 'font-medium text-sched-late-ink' : row.flag ? 'text-sched-at-risk-ink' : 'text-text-2')}>
+      {late ? `${row.lateDays} ${row.lateDays === 1 ? 'dia' : 'dias'} de atraso` : row.flag || dueLabel(row.dueDate)}
+    </span>
+    {row.owner && <span className="text-text-2">· {row.owner}</span>}
+    {row.priority === 'high' && row.status !== 'done' && <span className="text-text-2">· Prioridade alta</span>}
+    {row.kind === 'minute' && <span className="rounded-full bg-surface-3 px-1.5 text-micro text-text-2">Ata</span>}
+  </span>;
+}
+
+function UnifiedList({ rows, onOpen, onComplete, busy }) {
+  const [showDone, setShowDone] = useState(false);
+  const open = rows.filter((r) => r.status !== 'done');
+  const done = rows.filter((r) => r.status === 'done');
+  const Row = ({ row }) => <li className="group flex items-center gap-3 border-b border-line px-4 py-2.5 last:border-0 hover:bg-surface-2">
+    <span className="w-28 shrink-0 text-small text-text-2">{row.kind === 'minute' ? 'Aberta' : statusName(row.status)}</span>
+    <button type="button" className="min-w-0 flex-1 truncate text-left text-[0.875rem] font-medium text-text-1 focus-visible:underline focus-visible:outline-none" onClick={() => onOpen(row)}>{row.title}</button>
+    <RowMeta row={row} className="shrink-0 justify-end" />
+    <span className="flex w-[72px] shrink-0 justify-end">{row.kind === 'minute' && <Button type="button" variant="ghost" size="xs" className="opacity-0 group-hover:opacity-100 focus-visible:opacity-100" disabled={busy.has(row.id)} onClick={() => onComplete(row)}>Concluir</Button>}</span>
+  </li>;
+  return <>
+    {open.length > 0 && <ul className="overflow-hidden rounded-[12px] border border-line bg-surface-1 shadow-[var(--elev-1)]">{open.map((row) => <Row key={row.id} row={row} />)}</ul>}
+    {done.length > 0 && <div className="mt-4">
+      <button type="button" className="text-[0.8125rem] text-text-2 hover:text-text-1" aria-expanded={showDone} onClick={() => setShowDone((v) => !v)}>{showDone ? 'Ocultar' : 'Mostrar'} concluídas ({done.length})</button>
+      {showDone && <ul className="mt-2 overflow-hidden rounded-[12px] border border-line bg-surface-1 opacity-80">{done.map((row) => <Row key={row.id} row={row} />)}</ul>}
+    </div>}
+  </>;
+}
+
 /**
  * Ações do projeto: um só lugar para os compromissos com dono e prazo.
  * As registradas aqui e as que nasceram em atas aparecem juntas, cada
@@ -135,6 +174,13 @@ export default function ManagementTasks() {
   const minuteActions = useOpenMinuteActions(projectId, { limit: null });
   const items = useMemo(() => tasks.filter((t) => t.projectId === projectId), [tasks, projectId]);
   const todayStr = today();
+  // Uma lista só: ações do projeto e ações nascidas em atas, no mesmo formato.
+  const rows = useMemo(() => [
+    ...items.map((task) => ({ kind: 'task', id: task.id, title: task.title, status: task.status, owner: null, dueDate: task.dueDate, priority: task.priority, flag: attentionForTask(task, todayStr), source: task })),
+    ...minuteActions.actions.map((action) => ({ kind: 'minute', id: action.id, title: action.description || 'Sem descrição', status: 'todo', owner: action.ownerName, dueDate: action.dueDate, priority: null, flag: isActionOverdue(action, todayStr) ? 'Atrasada' : null, source: action })),
+  ].map((row) => ({ ...row, lateDays: row.flag === 'Atrasada' && row.dueDate ? Math.round((new Date(`${todayStr}T12:00:00`) - new Date(`${row.dueDate.slice(0, 10)}T12:00:00`)) / 86400000) : 0 }))
+    .sort(byUrgency), [items, minuteActions.actions, todayStr]);
+  const openRow = (row) => (row.kind === 'task' ? setSelectedTaskId(row.id) : openMinuteFromOverview(row.source.minuteId));
   const add = async (event) => {
     event.preventDefault(); if (!title.trim()) return;
     try { const saved = await saveTask({ projectId, title, description: '', status: 'todo', priority: 'normal', dueDate: '', followUpDate: '', checklist: [] }); setTitle(''); setError(''); setSelectedTaskId(saved.id); }
@@ -161,30 +207,27 @@ export default function ManagementTasks() {
         <Button type="submit" size="sm" disabled={!title.trim()}><Plus data-icon="inline-start" />Adicionar</Button>
       </form>
       <ViewBarSpacer />
-      {mode === 'board' && <span className="hidden text-micro text-text-2 lg:inline">Alt + ← → move o card selecionado</span>}
+      
       <ViewBarSegments options={VIEW_MODES} value={mode} onChange={setMode} />
     </ViewBar>
     {error && <p role="alert" className="px-5 py-2 text-small text-sched-late-ink">{error}</p>}
     <div className="min-h-0 flex-1 overflow-auto p-5">
       {empty ? <div className="rounded-lg border border-dashed border-line p-8 text-small text-text-3">Nenhuma ação ainda. Registre aqui decisões e pendências fora do cronograma; as ações criadas em atas também aparecem nesta lista.</div> : <>
-        {items.length > 0 && (mode === 'list' ?
-          <div className="overflow-hidden rounded-lg border border-line bg-surface-0">{items.map((task) => <button key={task.id} className="flex w-full items-center gap-3 border-b border-line px-4 py-3 text-left text-small last:border-0 hover:bg-surface-2" onClick={() => setSelectedTaskId(task.id)}><span className="w-32 shrink-0 text-text-2">{statusName(task.status)}</span><span className="min-w-0 flex-1 truncate font-medium text-text-1">{task.title}</span>{attentionForTask(task) && <span className="text-sched-late-ink">{attentionForTask(task)}</span>}<span className="tabular-nums text-text-2">{dueLabel(task.dueDate)}</span></button>)}</div> :
-          <div className="grid min-w-[820px] grid-cols-4 gap-3">{MANAGEMENT_STATUSES.map((column) => <section key={column.id} aria-label={column.label} className={`min-h-60 rounded-lg border bg-surface-1 p-3 transition-colors ${dropTarget === column.id ? 'border-brand bg-brand-soft' : 'border-line'}`} onDragOver={(e) => { e.preventDefault(); setDropTarget(column.id); }} onDragLeave={() => setDropTarget(null)} onDrop={() => move(column.id)}><h3 className="mb-3 text-small font-semibold text-text-2">{column.label} <span className="text-text-3">{items.filter((t) => t.status === column.id).length}</span></h3><div className="space-y-2">{items.filter((t) => t.status === column.id).map((task) => <button id={`card-${task.id}`} aria-keyshortcuts="Alt+ArrowLeft Alt+ArrowRight" onKeyDown={(e) => moveByKey(e, task)} draggable onDragStart={() => setDragging(task.id)} onDragEnd={() => { setDragging(null); setDropTarget(null); }} onClick={() => setSelectedTaskId(task.id)} key={task.id} className="w-full rounded-md border border-line bg-surface-0 p-3 text-left text-small shadow-elev-1 hover:border-line-strong"><strong className="block text-text-1">{task.title}</strong><span className="mt-2 block tabular-nums text-text-2">{dueLabel(task.dueDate)}</span>{attentionForTask(task) && <span className="text-sched-late-ink">{attentionForTask(task)}</span>}</button>)}</div></section>)}</div>)}
-        {minuteActions.actions.length > 0 && <section className="mt-6">
-          <h3 className="mb-3 text-small font-semibold text-text-2">Das atas <span className="text-text-3">{minuteActions.actions.length}</span></h3>
-          <ul className="overflow-hidden rounded-lg border border-line bg-surface-0">{minuteActions.actions.map((action) => {
-            const overdue = isActionOverdue(action, todayStr);
-            return <li key={action.id} className="flex items-center gap-3 border-b border-line px-4 py-3 text-small last:border-0 hover:bg-surface-2">
-              <button type="button" className="flex min-w-0 flex-1 items-center gap-3 text-left" onClick={() => openMinuteFromOverview(action.minuteId)}>
-                <span className="w-32 shrink-0 text-text-2">Ata</span>
-                <span className="min-w-0 flex-1 truncate font-medium text-text-1">{action.description || 'Sem descrição'}</span>
-                <span className="text-text-2">{action.ownerName || 'Sem responsável'}</span>
-                <span className={overdue ? 'font-semibold tabular-nums text-sched-late-ink' : 'tabular-nums text-text-2'}>{dueLabel(action.dueDate)}{overdue && ' · Atrasada'}</span>
-              </button>
-              <Button type="button" variant="ghost" size="sm" disabled={minuteActions.busy.has(action.id)} onClick={() => minuteActions.complete(action)}>Concluir</Button>
-            </li>;
-          })}</ul>
-        </section>}
+        {mode === 'list'
+          ? <UnifiedList rows={rows} onOpen={openRow} onComplete={(row) => minuteActions.complete(row.source)} busy={minuteActions.busy} />
+          : <div className="grid min-w-[820px] grid-cols-4 gap-3">{MANAGEMENT_STATUSES.map((column) => {
+            const cards = rows.filter((r) => r.status === column.id);
+            return <section key={column.id} aria-label={column.label} className={cn('min-h-60 rounded-[12px] border p-2.5 transition-colors', dropTarget === column.id ? 'border-line-strong bg-surface-3' : 'border-line bg-surface-2')} onDragOver={(e) => { e.preventDefault(); setDropTarget(column.id); }} onDragLeave={() => setDropTarget(null)} onDrop={() => move(column.id)}>
+              <h3 className="mb-2.5 flex items-baseline gap-1.5 px-1 text-small font-semibold text-text-1">{column.label} <span className="font-normal tabular-nums text-text-3">{cards.length}</span></h3>
+              <div className="space-y-2">{cards.map((row) => <button id={`card-${row.id}`} key={row.id} type="button"
+                {...(row.kind === 'task' ? { 'aria-keyshortcuts': 'Alt+ArrowLeft Alt+ArrowRight', onKeyDown: (e) => moveByKey(e, row.source), draggable: true, onDragStart: () => setDragging(row.id), onDragEnd: () => { setDragging(null); setDropTarget(null); } } : {})}
+                onClick={() => openRow(row)}
+                className="w-full rounded-[10px] border border-line bg-surface-1 p-3 text-left shadow-[var(--elev-1)] transition-colors hover:border-line-strong">
+                <span className="block text-[0.875rem] font-medium leading-snug text-text-1">{row.title}</span>
+                <RowMeta row={row} className="mt-2" />
+              </button>)}</div>
+            </section>;
+          })}</div>}
       </>}
     </div>
   </div></ManagementState>;

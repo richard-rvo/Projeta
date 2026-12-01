@@ -248,7 +248,7 @@ export default function CurveChart({
               x2={geo.x(control.day)}
               y1={geo.pad.top}
               y2={geo.plotBottom}
-              stroke="var(--brand)"
+              stroke="var(--text-1)"
               strokeWidth="1"
               strokeDasharray="3 4"
               opacity="0.7"
@@ -260,7 +260,7 @@ export default function CurveChart({
                 textAnchor="middle"
                 fontSize="10"
                 fontWeight="600"
-                fill="var(--brand)"
+                fill="var(--text-1)"
               >
                 HOJE
               </text>
@@ -283,7 +283,7 @@ export default function CurveChart({
           <path
             d={geo.actualPath}
             fill="none"
-            stroke="var(--brand)"
+            stroke="var(--text-1)"
             strokeWidth={detailed ? '3' : '2.2'}
             strokeLinejoin="round"
             strokeLinecap="round"
@@ -327,7 +327,7 @@ export default function CurveChart({
                     cx={geo.x(point.day)}
                     cy={geo.y(point.actual)}
                     r={detailed ? '4' : '2.8'}
-                    fill="var(--brand)"
+                    fill="var(--text-1)"
                     stroke="var(--surface-1)"
                     strokeWidth="1.5"
                   />
@@ -338,7 +338,7 @@ export default function CurveChart({
                       textAnchor="middle"
                       fontSize="10"
                       fontWeight="700"
-                      fill="var(--brand)"
+                      fill="var(--text-1)"
                     >
                       {Math.round(point.actual)}%
                     </text>
@@ -374,8 +374,8 @@ export default function CurveChart({
               geo.plotBottom - 23,
               geo.y(control.actual) + (closeAtControl ? 8 : -10)
             )})`}>
-              <rect width="66" height="21" rx="5" fill="var(--surface-1)" stroke="var(--brand)" />
-              <text x="8" y="14" fontSize="10" fontWeight="700" fill="var(--brand)">
+              <rect width="66" height="21" rx="5" fill="var(--surface-1)" stroke="var(--text-1)" />
+              <text x="8" y="14" fontSize="10" fontWeight="700" fill="var(--text-1)">
                 R {Math.round(control.actual)}%
               </text>
             </g>
@@ -401,7 +401,7 @@ export default function CurveChart({
             {active.actual !== null && (
               <circle
                 cx={geo.x(active.day)} cy={geo.y(active.actual)} r="6"
-                fill="var(--brand)" stroke="var(--surface-1)" strokeWidth="2"
+                fill="var(--text-1)" stroke="var(--surface-1)" strokeWidth="2"
               />
             )}
           </g>
@@ -445,8 +445,8 @@ export default function CurveChart({
         </span>
         <span className="flex items-center gap-2">
           <span className="relative h-2 w-5">
-            <span className="absolute inset-x-0 top-1 h-0.5 bg-brand" />
-            <span className="absolute left-2 top-0.5 size-1.5 rounded-full bg-brand ring-1 ring-surface-1" />
+            <span className="absolute inset-x-0 top-1 h-0.5 bg-text-1" />
+            <span className="absolute left-2 top-0.5 size-1.5 rounded-full bg-text-1 ring-1 ring-surface-1" />
           </span>
           Realizado
         </span>
@@ -466,7 +466,7 @@ function TooltipRow({ label, value, actual, tone }) {
       <span className="text-text-3">{label}</span>
       <span className={cn(
         'font-semibold tabular-nums text-text-1',
-        actual && 'text-brand-ink',
+        actual && 'text-text-1',
         tone === 'late' && 'text-sched-late-ink',
         tone === 'done' && 'text-sched-done-ink'
       )}>

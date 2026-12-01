@@ -19,11 +19,16 @@ import {
 import { plural } from '../../utils/plural';
 
 const SEVERITY_VARIANT = {
-  baixa: 'onTrack', média: 'atRisk', alta: 'late', crítica: 'critical',
+  baixa: 'neutral', média: 'atRisk', alta: 'late', crítica: 'critical',
 };
 
+const STATUS_RANK = { aberta: 0, 'em análise': 1, resolvida: 2, cancelada: 3 };
+const SEVERITY_RANK = { crítica: 0, alta: 1, média: 2, baixa: 3 };
+/* Filtros só pagam o espaço quando há o que filtrar. */
+const FILTER_THRESHOLD = 8;
+
 const STATUS_VARIANT = {
-  aberta: 'late', 'em análise': 'atRisk', resolvida: 'done', cancelada: 'neutral',
+  aberta: 'late', 'em análise': 'atRisk', resolvida: 'neutral', cancelada: 'neutral',
 };
 
 /* ═══════════════════════════════════════════════════════════════
@@ -66,7 +71,10 @@ export default function AnomalyBoard({
         if (status !== 'todos' && a.status !== status) return false;
         return true;
       })
-      .sort((a, b) => String(b.reportedAt || '').localeCompare(String(a.reportedAt || '')));
+      /* Abertas primeiro, pela severidade; o que já foi tratado desce. */
+      .sort((a, b) => (STATUS_RANK[a.status] ?? 9) - (STATUS_RANK[b.status] ?? 9)
+        || (SEVERITY_RANK[a.severity] ?? 9) - (SEVERITY_RANK[b.severity] ?? 9)
+        || String(b.reportedAt || '').localeCompare(String(a.reportedAt || '')));
   }, [anomalies, query, severity, status]);
 
   /* A central global recebe as tarefas de todos os projetos, mas a anomalia só
@@ -85,6 +93,7 @@ export default function AnomalyBoard({
   return (
     <div className="flex h-full flex-col">
       <ViewBar>
+        {anomalies.length > FILTER_THRESHOLD && <>
         <label className="relative flex items-center">
           <Search size={14} strokeWidth={1.8} className="absolute left-2.5 text-text-3" />
           <input
@@ -99,10 +108,11 @@ export default function AnomalyBoard({
           options={[{ v: 'todas', l: 'Toda severidade' }, ...SEVERITY_OPTIONS.map((s) => ({ v: s, l: s }))]} />
         <FilterSelect value={status} onChange={setStatus}
           options={[{ v: 'todos', l: 'Todo status' }, ...STATUS_OPTIONS.map((s) => ({ v: s, l: s }))]} />
+        </>}
 
-        <span className="ml-1 text-micro tabular-nums text-text-3">
-          {filtered.length} de {anomalies.length}
-          {openCount > 0 && <span className="ml-2 text-sched-late-ink">{plural(openCount, 'aberta', 'abertas')}</span>}
+        <span className="ml-1 text-small tabular-nums text-text-2">
+          {anomalies.length > FILTER_THRESHOLD ? `${filtered.length} de ${anomalies.length}` : plural(anomalies.length, 'anomalia', 'anomalias')}
+          {openCount > 0 && <span className="ml-2 font-medium text-sched-late-ink">{plural(openCount, 'aberta', 'abertas')}</span>}
         </span>
 
         <div className="ml-auto" />
@@ -142,7 +152,7 @@ export default function AnomalyBoard({
                     onClick={() => setSelectedId(a.id === selectedId ? null : a.id)}
                     className={cn(
                       'flex w-full items-start gap-2.5 border-b border-line px-3 py-2.5 text-left transition-colors',
-                      a.id === selectedId ? 'bg-brand-soft' : 'hover:bg-surface-2'
+                      a.id === selectedId ? 'bg-surface-3' : 'hover:bg-surface-2', a.status !== 'aberta' && a.status !== 'em análise' && a.id !== selectedId && 'opacity-70'
                     )}
                   >
                     <span className={cn('mt-1.5 size-2 shrink-0 rounded-full', SEVERITY_DOT[a.severity])} />

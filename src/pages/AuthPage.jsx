@@ -56,8 +56,7 @@ export default function AuthPage({ mode = 'login', notice = '', onModeChange, on
             <ArrowLeft />
             Voltar para a página inicial
           </button>
-          <p className="text-micro font-semibold uppercase tracking-[0.25em] text-brand-ink">PROJETA / ACCESS</p>
-          <h1 className="mt-5 text-6xl font-semibold leading-[0.95] tracking-[-0.05em]">Seu cronograma merece uma fonte única.</h1>
+          <h1 className="text-6xl font-semibold leading-[0.95] tracking-[-0.05em]">Seu cronograma merece uma fonte única.</h1>
           <p className="mt-7 max-w-md text-base leading-7 text-text-2">Entre no workspace para organizar projetos, calendário e equipe em uma única visão operacional.</p>
         </section>
 
@@ -65,15 +64,14 @@ export default function AuthPage({ mode = 'login', notice = '', onModeChange, on
           <div className="mb-8 flex items-center justify-between">
             <div className="flex items-center gap-3">
               <img src="/logo-premium.svg" alt="Projeta" className="size-9 rounded-[10px] object-cover" />
-              <span className="text-xs font-semibold tracking-[0.18em]">PROJETA</span>
+              <span className="text-[15px] font-semibold tracking-[-0.01em]">Projeta</span>
             </div>
             <button type="button" onClick={onBack} className="text-text-3 hover:text-text-1 lg:hidden" aria-label="Voltar">
               <ArrowLeft />
             </button>
           </div>
 
-          <p className="text-micro font-semibold uppercase tracking-[0.22em] text-brand-ink">{isInvite ? 'Convite aceito' : isForgot || isReset ? 'Recuperação de acesso' : 'Acesso seguro'}</p>
-          <h2 className="mt-3 text-3xl font-semibold tracking-[-0.03em]">{isInvite ? 'Bem-vindo ao Projeta — defina sua senha' : isForgot ? 'Esqueci minha senha' : isReset ? 'Nova senha' : 'Bem-vindo de volta'}</h2>
+          <h2 className="text-3xl font-semibold tracking-[-0.03em]">{isInvite ? 'Bem-vindo ao Projeta — defina sua senha' : isForgot ? 'Esqueci minha senha' : isReset ? 'Nova senha' : 'Bem-vindo de volta'}</h2>
           <p className="mt-2 text-sm leading-6 text-text-2">{isInvite ? 'Escolha a senha que você usará para entrar no Projeta.' : isForgot ? 'Informe seu e-mail para receber um link de redefinição.' : isReset ? 'Escolha uma nova senha para acessar sua conta.' : 'Acesse seus projetos e continue de onde parou.'}</p>
 
           <form onSubmit={submit} className="mt-7 flex flex-col gap-4">
