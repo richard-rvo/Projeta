@@ -28,7 +28,7 @@ export default function GanttFilterMenu({ filters, onChange, filteredOut, trigge
             <span className="flex items-center gap-1">
               Filtros
               {filteredOut > 0 && (
-                <span className="rounded-full bg-brand px-1.5 text-micro font-semibold tabular-nums text-white">
+                <span className="rounded-full bg-brand px-1.5 text-micro font-semibold tabular-nums text-text-on-accent">
                   {filteredOut}
                 </span>
               )}

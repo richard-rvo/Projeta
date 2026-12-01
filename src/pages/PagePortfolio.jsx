@@ -14,6 +14,7 @@ import {
 import { calculateProjectMetrics } from '../utils/progress';
 import { useManagement } from '../features/management/ManagementContext';
 import { projectHealth } from '../features/management/model';
+import { headline } from '../features/management/PageToday';
 import { today, addDays, formatDateLong } from '../utils/schedule';
 import { countByStage, isDueWithin, projectSpan } from '../utils/taskState';
 import {
@@ -27,25 +28,26 @@ const MODES = [
   { id: 'timeline', label: 'Timeline', icon: GanttChartSquare },
 ];
 
-const STATUS_TONE = {
-  Planejado: 'neutral',
-  'Em Andamento': 'onTrack',
-  Concluído: 'done',
-  Atrasado: 'late',
-  Pausado: 'neutral',
-};
+const HEALTH_LABEL = { good: 'Em dia', attention: 'Atenção', critical: 'Crítico', insufficient: 'Sem plano', done: 'Concluído' };
+const HEALTH_VARIANT = { good: 'done', attention: 'atRisk', critical: 'late', insufficient: 'neutral', done: 'neutral' };
+/* Pior primeiro: a lista já é a fila de atenção do gestor. */
+const HEALTH_RANK = { critical: 0, attention: 1, good: 2, insufficient: 3, done: 4 };
 
-const HEALTH_DOT = {
-  Boa: 'bg-sched-done',
-  Atenção: 'bg-sched-at-risk',
-  Crítica: 'bg-sched-late',
-  'Sem base': 'bg-sched-not-started',
-  good: 'bg-sched-done',
-  attention: 'bg-sched-at-risk',
-  critical: 'bg-sched-late',
-  insufficient: 'bg-sched-not-started',
-};
-const HEALTH_LABEL = { good: 'Em dia', attention: 'Atenção', critical: 'Crítico', insufficient: 'Dados insuficientes' };
+/** Prazo em linguagem de gestor: quanto falta, não só a data. */
+function deadline(span, status) {
+  if (!span.end) return { text: 'Sem datas', tone: 'muted' };
+  const days = Math.round((new Date(`${String(span.end).slice(0, 10)}T12:00:00`) - new Date(`${today()}T12:00:00`)) / 86400000);
+  const date = formatDateLong(span.end);
+  if (status === 'Concluído') return { text: date, sub: 'encerrado', tone: 'muted' };
+  if (days < 0) return { text: date, sub: `${-days}d vencido`, tone: 'late' };
+  if (days === 0) return { text: date, sub: 'termina hoje', tone: 'late' };
+  return { text: date, sub: `em ${days}d`, tone: 'muted' };
+}
+
+function HealthPill({ health }) {
+  if (!health) return <span className="text-small text-text-3">Carregando…</span>;
+  return <Badge variant={HEALTH_VARIANT[health.overall]} className="w-[74px]">{HEALTH_LABEL[health.overall]}</Badge>;
+}
 
 /**
  * Portfólio — a fusão de Dashboard e Projetos.
@@ -62,7 +64,7 @@ export default function PagePortfolio() {
   const { state, addProject, updateProject, removeProject, selectProject, showToast } =
     useContext(AppContext);
 
-  const [mode, setMode] = useState('cards');
+  const [mode, setMode] = useState('table');
   const [query, setQuery] = useState('');
   const [createOpen, setCreateOpen] = useState(false);
   const [editingProject, setEditingProject] = useState(null);
@@ -90,8 +92,9 @@ export default function PagePortfolio() {
 
   const visible = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return rows;
-    return rows.filter((r) => r.project.name.toLowerCase().includes(q));
+    const list = q ? rows.filter((r) => r.project.name.toLowerCase().includes(q)) : rows;
+    return [...list].sort((a, b) => (HEALTH_RANK[a.health?.overall] ?? 9) - (HEALTH_RANK[b.health?.overall] ?? 9)
+      || (a.metrics.deviation ?? 0) - (b.metrics.deviation ?? 0));
   }, [rows, query]);
 
   /* Faixa de métricas do portfólio inteiro. */
@@ -206,24 +209,24 @@ export default function PagePortfolio() {
 
 function MetricsStrip({ summary }) {
   const items = [
-    { label: 'Projetos', value: summary.total },
-    { label: 'Em andamento', value: summary.active },
-    { label: 'Progresso médio', value: `${summary.avg}%` },
-    { label: 'Vencendo em 7d', value: summary.dueSoon, tone: summary.dueSoon > 0 ? 'at-risk' : null },
-    { label: 'Tarefas atrasadas', value: summary.late, tone: summary.late > 0 ? 'late' : null },
-    { label: 'Anomalias abertas', value: summary.openAnoms, tone: summary.openAnoms > 0 ? 'late' : null },
+    { label: 'projetos', value: summary.total },
+    { label: 'em andamento', value: summary.active },
+    { label: 'progresso médio', value: `${summary.avg}%` },
+    { label: 'atividades atrasadas', value: summary.late, tone: summary.late > 0 ? 'late' : null },
+    { label: 'vencem em 7 dias', value: summary.dueSoon },
+    { label: 'anomalias abertas', value: summary.openAnoms, tone: summary.openAnoms > 0 ? 'late' : null },
   ];
 
   return (
-    <div className="flex flex-wrap items-stretch gap-px border-b border-line bg-line">
+    <div className="mx-5 flex flex-wrap items-stretch divide-x divide-line border-b border-line">
       {items.map((it) => (
-        <div key={it.label} className="flex min-w-40 flex-1 flex-col gap-0.5 bg-surface-1 px-5 py-3.5">
-          <span className="text-micro font-medium uppercase tracking-wide text-text-3">
+        <div key={it.label} className="flex min-w-32 flex-1 flex-col-reverse gap-1 px-5 py-4 first:pl-0">
+          <span className="text-small text-text-2">
             {it.label}
           </span>
           <span
             className={cn(
-              'text-[26px] font-semibold leading-none tracking-tight tabular-nums',
+              'text-[1.75rem] font-semibold leading-none tracking-[-0.03em] tabular-nums',
               it.tone === 'late' ? 'text-sched-late-ink'
                 : it.tone === 'at-risk' ? 'text-sched-at-risk-ink'
                   : 'text-text-1'
@@ -255,10 +258,6 @@ function CardsGrid({ rows, onOpen, onEdit, onDelete }) {
           )}
         >
           <div className="flex items-start gap-2">
-            <span
-              className={cn('mt-1.5 size-2 shrink-0 rounded-full', HEALTH_DOT[health?.overall || 'insufficient'])}
-              title={`Saúde: ${health ? HEALTH_LABEL[health.overall] : 'Carregando'}`}
-            />
             <h2 className="min-w-0 flex-1 truncate text-read font-semibold tracking-tight text-text-1">
               {project.name}
             </h2>
@@ -293,9 +292,8 @@ function CardsGrid({ rows, onOpen, onEdit, onDelete }) {
           )}
 
           <div className="mt-3 flex flex-wrap items-center gap-1.5">
-            <Pill variant={STATUS_TONE[project.status] || STATUS_TONE.Planejado}>
-              {project.status || 'Planejado'}
-            </Pill>
+            <HealthPill health={health} />
+            <span className="text-small text-text-2">{project.status || 'Planejado'}</span>
             <Pill variant="secondary">
               {taskCount} tarefa{taskCount !== 1 ? 's' : ''}
             </Pill>
@@ -338,86 +336,53 @@ function CardsGrid({ rows, onOpen, onEdit, onDelete }) {
 /* ── Tabela ──────────────────────────────────────────────────────── */
 
 function ProjectsTable({ rows, onOpen, onEdit, onDelete }) {
+  const head = 'h-9 px-3 text-left text-small font-medium text-text-2';
   return (
-    <div className="overflow-hidden rounded-[8px] border border-line bg-surface-1">
-      <Table className="min-w-[720px]">
+    <div className="overflow-hidden rounded-[12px] border border-line bg-surface-1 shadow-[var(--elev-1)]">
+      <Table className="min-w-[860px] table-fixed">
+        <colgroup>
+          <col className="w-[104px]" /><col /><col className="w-[180px]" /><col className="w-[150px]" /><col className="w-[84px]" />
+        </colgroup>
         <TableHeader>
-          <TableRow>
-            {['Projeto', 'Status', 'Saúde', 'Progresso', 'Tarefas', 'Período', ''].map((h, i) => (
-              <TableHead
-                key={h || i}
-                className={cn(
-                  'px-3 text-micro font-semibold uppercase tracking-wide text-text-3',
-                  i === 0 ? 'text-left' : i === 6 ? 'w-20' : 'text-left'
-                )}
-              >
-                {h}
-              </TableHead>
-            ))}
+          <TableRow className="hover:bg-transparent">
+            <TableHead className={head}>Saúde</TableHead>
+            <TableHead className={head}>Projeto</TableHead>
+            <TableHead className={head}>Progresso</TableHead>
+            <TableHead className={head}>Término</TableHead>
+            <TableHead className={head}><span className="sr-only">Ações</span></TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
-          {rows.map(({ project, metrics, health, span, taskCount }) => (
-            <TableRow
-              key={project.id}
-              onClick={() => onOpen(project.id)}
-              className="group cursor-pointer"
-            >
-              <TableCell className="max-w-0 px-3">
-                <span className="block truncate text-body font-medium text-text-1">
-                  {project.name}
-                </span>
-              </TableCell>
-              <TableCell className="px-3">
-                <Pill variant={STATUS_TONE[project.status] || STATUS_TONE.Planejado}>
-                  {project.status || 'Planejado'}
-                </Pill>
-              </TableCell>
-              <TableCell className="px-3">
-                <span className="flex items-center gap-1.5 text-small text-text-2">
-                  <span className={cn('size-2 rounded-full', HEALTH_DOT[health?.overall || 'insufficient'])} />
-                  {health ? HEALTH_LABEL[health.overall] : 'Carregando'}
-                </span>
-              </TableCell>
-              <TableCell className="w-44 px-3">
-                <div className="flex items-center gap-2">
-                  <ProgressTrack value={metrics.progress} planned={metrics.baselineCoverage === 100 ? metrics.planned : null} />
-                  <span className="w-9 shrink-0 text-right text-small font-semibold tabular-nums text-text-1">
-                    {metrics.progress}%
+          {rows.map(({ project, metrics, health, span }) => {
+            const due = deadline(span, project.status);
+            return (
+              <TableRow key={project.id} onClick={() => onOpen(project.id)} className="group cursor-pointer">
+                <TableCell className="px-3 py-3 align-top"><HealthPill health={health} /></TableCell>
+                <TableCell className="px-3 py-3">
+                  <span className="block truncate text-[0.875rem] font-semibold text-text-1" title={project.name}>{project.name}</span>
+                  <span className="mt-0.5 block truncate text-small text-text-2">
+                    {project.status || 'Planejado'}{health && health.overall !== 'good' ? ` · ${headline(health)}` : ''}
                   </span>
-                </div>
-              </TableCell>
-              <TableCell className="px-3 text-small tabular-nums text-text-2">{taskCount}</TableCell>
-              <TableCell className="px-3 text-small tabular-nums text-text-2">
-                {formatDateLong(span.start)} → {formatDateLong(span.end)}
-              </TableCell>
-              <TableCell className="px-3">
-                <div className="flex items-center justify-end gap-0.5">
-                  <Button
-                    type="button"
-                    onClick={(e) => { e.stopPropagation(); onEdit(project); }}
-                    title="Editar projeto"
-                    variant="ghost"
-                    size="icon-sm"
-                    className="opacity-60 hover:opacity-100"
-                  >
-                    <Pencil />
-                  </Button>
-                  <Button
-                    type="button"
-                    onClick={(e) => { e.stopPropagation(); onDelete(project.id); }}
-                    title="Excluir projeto"
-                    aria-label="Excluir projeto"
-                    variant="ghost"
-                    size="icon-sm"
-                    className="hover:text-destructive"
-                  >
-                    <Trash2 />
-                  </Button>
-                </div>
-              </TableCell>
-            </TableRow>
-          ))}
+                </TableCell>
+                <TableCell className="px-3 py-3">
+                  <div className="flex items-center gap-2">
+                    <ProgressTrack value={metrics.progress} planned={metrics.baselineCoverage === 100 ? metrics.planned : null} />
+                    <span className="w-9 shrink-0 text-right text-small tabular-nums text-text-1">{metrics.progress}%</span>
+                  </div>
+                </TableCell>
+                <TableCell className="px-3 py-3 tabular-nums">
+                  <span className="block text-small text-text-1">{due.text}</span>
+                  {due.sub && <span className={cn('block text-micro', due.tone === 'late' ? 'font-medium text-sched-late-ink' : 'text-text-2')}>{due.sub}</span>}
+                </TableCell>
+                <TableCell className="px-2 py-3">
+                  <div className="flex items-center justify-end gap-0.5 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
+                    <Button type="button" onClick={(e) => { e.stopPropagation(); onEdit(project); }} title="Editar projeto" aria-label="Editar projeto" variant="ghost" size="icon-sm"><Pencil /></Button>
+                    <Button type="button" onClick={(e) => { e.stopPropagation(); onDelete(project.id); }} title="Excluir projeto" aria-label="Excluir projeto" variant="ghost" size="icon-sm" className="hover:text-destructive"><Trash2 /></Button>
+                  </div>
+                </TableCell>
+              </TableRow>
+            );
+          })}
         </TableBody>
       </Table>
     </div>
@@ -437,10 +402,10 @@ function Pill({ children, variant = 'secondary' }) {
  */
 function ProgressTrack({ value, planned }) {
   return (
-    <div className="relative h-1.5 w-full overflow-hidden rounded-full bg-surface-3">
+    <div className="relative h-1 w-full overflow-hidden rounded-full bg-surface-3">
       <div
         className="h-full rounded-full transition-[width] duration-300"
-        style={{ width: `${Math.min(100, value)}%`, background: 'var(--brand-gradient)' }}
+        style={{ width: `${Math.min(100, value)}%`, background: 'var(--text-1)' }}
       />
       {planned !== null && planned > 0 && planned < 100 && (
         <span

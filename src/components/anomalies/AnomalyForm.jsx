@@ -82,7 +82,7 @@ export default function AnomalyForm({
                 disabled={i > step}
                 className={cn(
                   'flex h-6 flex-1 items-center justify-center rounded-[5px] text-micro font-medium transition-colors',
-                  i === step ? 'bg-brand text-white'
+                  i === step ? 'bg-brand text-text-on-accent'
                     : i < step ? 'bg-brand-soft text-brand-ink'
                       : 'bg-surface-3 text-text-3'
                 )}

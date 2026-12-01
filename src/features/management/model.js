@@ -67,6 +67,14 @@ export function projectHealth(project, scheduleTasks, managementTasks, cutoff = 
   // Revisão atrasada só é alarme quando existe algo para revisar: um
   // projeto vazio está "sem dados", não "em atenção".
   const hasContent = leafTasks.length > 0 || managementTasks.length > 0;
+  // Projeto encerrado não é alarme: concluído vence qualquer desvio
+  // histórico, senão o portfólio "grita" por algo que já acabou.
+  if (project.status === 'Concluído') {
+    return {
+      overall: 'done', nextStep: null, schedule: { status: scheduleStatus, reasons: scheduleReasons, metrics: metric },
+      management: { status: managementStatus, reasons: managementReasons, overdue: overdue.length, followUps: followUps.length, stale: false },
+    };
+  }
   const overall = scheduleStatus === 'critical' || managementStatus === 'critical' ? 'critical'
     : scheduleStatus === 'attention' || managementStatus === 'attention' || (stale && hasContent) ? 'attention'
       : scheduleStatus === 'insufficient' || managementStatus === 'insufficient' ? 'insufficient' : 'good';

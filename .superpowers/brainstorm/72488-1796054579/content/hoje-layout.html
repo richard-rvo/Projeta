@@ -1,0 +1,46 @@
+<style>
+.m{font:13px/1.4 -apple-system,system-ui,sans-serif;color:#1d1d1f;background:#f5f5f7;padding:14px;border-radius:10px}
+.m h4{margin:10px 0 6px;font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:#6e6e73}
+.r{display:flex;align-items:center;gap:8px;background:#fff;padding:7px 10px;border-bottom:1px solid #eee}
+.r:first-of-type{border-radius:8px 8px 0 0}.r:last-child{border-radius:0 0 8px 8px;border:0}
+.d{width:8px;height:8px;border-radius:50%;flex:none}.red{background:#d70015}.amb{background:#c98a00}.grn{background:#248a3d}.gry{background:#aeaeb2}
+.s{color:#6e6e73;font-size:12px;margin-left:auto;white-space:nowrap}.x{color:#d70015;font-weight:600}
+.n{font-weight:600}.cnt{background:#e8e8ed;border-radius:10px;padding:0 6px;font-size:11px;margin-left:4px}
+.kpi{display:flex;gap:8px}.kpi div{flex:1;background:#fff;border-radius:8px;padding:8px}.kpi b{display:block;font-size:20px}
+</style>
+<h2>Tela "Hoje": qual organização responde mais rápido?</h2>
+<p class="subtitle">O objetivo dela é mostrar como estão os projetos e o que está pendente hoje. Os dados são reais e foram tirados dos seus prints. A cor ainda é neutra, porque a identidade visual vem na próxima etapa.</p>
+
+<div class="cards">
+<div class="card" data-choice="a" onclick="toggleSelect(this)"><div class="card-image"><div class="m">
+<div class="kpi"><div><b class="x">5</b>críticos</div><div><b>1</b>atenção</div><div><b>4</b>ações atrasadas</div><div><b>3</b>vencem hoje</div></div>
+<h4>Projetos — pior primeiro</h4>
+<div class="r"><span class="d red"></span><span class="n">Coqueria Bateria 3</span><span class="s">−17 p.p. · 49%</span></div>
+<div class="r"><span class="d red"></span><span class="n">SAP Fase 2</span><span class="s">1 ação atrasada · 68%</span></div>
+<div class="r"><span class="d amb"></span><span class="n">Screw Feeder</span><span class="s">sem linha de base</span></div>
+<div class="r"><span class="d gry"></span><span>+2 sem cronograma</span><span class="s">montar →</span></div>
+<h4>Pendente hoje</h4>
+<div class="r"><span class="n">Aprovar medição de novembro</span><span class="cnt">5 projetos</span><span class="s x">2d atraso</span></div>
+<div class="r"><span>Retornar fornecedor — flanges</span><span class="cnt">4</span><span class="s">hoje</span></div>
+</div></div><div class="card-body"><h3>A · Briefing (de cima para baixo)</h3><p>Primeiro os números. Depois os projetos, do pior para o melhor, com o motivo em uma linha. Por último, as ações de hoje, sem repetição. Dá para ler em 10 segundos.</p></div></div>
+
+<div class="card" data-choice="b" onclick="toggleSelect(this)"><div class="card-image"><div class="m">
+<h4>Coqueria Bateria 3 <span class="x">● Crítico −17 p.p.</span></h4>
+<div class="r"><span>Aprovar medição de novembro</span><span class="s x">2d atraso</span></div>
+<div class="r"><span>Retornar fornecedor — flanges</span><span class="s">hoje</span></div>
+<h4>SAP Fase 2 <span class="x">● Crítico</span></h4>
+<div class="r"><span>Aprovar medição de novembro</span><span class="s x">2d atraso</span></div>
+<h4>Screw Feeder <span style="color:#c98a00">● Atenção</span></h4>
+<div class="r"><span>Gravar linha de base</span><span class="s">próximo passo</span></div>
+<h4>Em dia · 2 &nbsp;·&nbsp; Sem cronograma · 2</h4>
+</div></div><div class="card-body"><h3>B · Por projeto</h3><p>Cada projeto mostra o próprio status e, logo abaixo, as pendências dele. Funciona bem para quem pensa projeto por projeto. A desvantagem é que ações iguais se repetem em vários projetos.</p></div></div>
+
+<div class="card" data-choice="c" onclick="toggleSelect(this)"><div class="card-image"><div class="m" style="display:flex;gap:10px">
+<div style="flex:1.4"><h4>Atrasadas · 4</h4>
+<div class="r"><span>Aprovar medição</span><span class="cnt">5</span><span class="s x">2d</span></div>
+<h4>Hoje · 3</h4><div class="r"><span>Retornar fornecedor</span><span class="cnt">4</span></div>
+<h4>Esta semana · 6</h4><div class="r"><span>Matriz de riscos</span><span class="s">07/12</span></div></div>
+<div style="flex:1"><h4>Projetos</h4>
+<div class="r"><span class="d red"></span>Coqueria</div><div class="r"><span class="d red"></span>SAP F2</div><div class="r"><span class="d amb"></span>Screw F.</div><div class="r"><span class="d grn"></span>2 em dia</div></div>
+</div></div><div class="card-body"><h3>C · Caixa de entrada + painel</h3><p>À esquerda ficam as ações, agrupadas por urgência. À direita, um painel enxuto com o status dos projetos. É a tela atual, mas organizada e sem repetições.</p></div></div>
+</div>

@@ -1,0 +1,57 @@
+<style>
+.v{font:13px/1.4 -apple-system,system-ui,sans-serif;padding:16px;border-radius:12px}
+.v .wm{display:flex;align-items:center;gap:8px;font-weight:700;font-size:17px;letter-spacing:-.02em;margin-bottom:12px}
+.v .mk{width:22px;height:22px;border-radius:6px;display:grid;place-items:center;font-size:13px}
+.v .k{display:flex;gap:6px;margin-bottom:10px}.v .k div{flex:1;border-radius:8px;padding:7px 8px;font-size:11px}
+.v .k b{display:block;font-size:20px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.v .row{display:flex;align-items:center;gap:8px;padding:7px 9px;font-size:12.5px}
+.v .row .t{margin-left:auto;font-size:11.5px;font-variant-numeric:tabular-nums}
+.v .pill{font-size:10.5px;font-weight:600;padding:1px 7px;border-radius:9px}
+.v .btn{margin-top:10px;display:inline-block;padding:5px 12px;border-radius:7px;font-weight:600;font-size:12px}
+.v .h{font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;margin:8px 0 4px}
+/* A grafite */
+.a{background:#f5f5f7;color:#1d1d1f}.a .mk{background:#1d1d1f;color:#fff}.a .k div,.a .row{background:#fff}.a .row{border-bottom:1px solid #ececf0}
+.a .h,.a .t{color:#6e6e73}.a .crit{color:#d70015}.a .pc{background:#ffe5e7;color:#c00013}.a .pa{background:#fff3d6;color:#8a5a00}.a .btn{background:#0071e3;color:#fff}
+/* B engenharia */
+.b{background:#f4f1ea;color:#14213d;font-family:"IBM Plex Sans",-apple-system,system-ui}.b .mk{background:#14213d;color:#f5b301}.b .k div,.b .row{background:#fffdf8}.b .row{border-bottom:1px solid #e6e0d2}
+.b .h,.b .t{color:#6b6556}.b .k b,.b .t{font-family:"IBM Plex Mono",ui-monospace,monospace}.b .crit{color:#b42318}.b .pc{background:#fbe3df;color:#b42318}.b .pa{background:#fdf0c7;color:#7a5600}.b .btn{background:#14213d;color:#f5b301}
+/* C noturno */
+.c{background:#0e1116;color:#e6e8eb}.c .mk{background:#2dd4bf;color:#0e1116}.c .k div,.c .row{background:#161b22}.c .row{border-bottom:1px solid #222a33}
+.c .h,.c .t{color:#8b949e}.c .crit{color:#ff6b6b}.c .pc{background:#3a1a1d;color:#ff8b8b}.c .pa{background:#3a2e12;color:#f2c14e}.c .btn{background:#2dd4bf;color:#0e1116}
+</style>
+<h2>Nova identidade: qual direção combina com o Projeta?</h2>
+<p class="subtitle">As três mostram a mesma tela "Hoje" no layout A. O laranja atual sai de cena. Em todas, a cor vermelha e a amarela só aparecem para indicar status.</p>
+<div class="cards">
+<div class="card" data-choice="grafite" onclick="toggleSelect(this)"><div class="card-image"><div class="v a">
+<div class="wm"><span class="mk">P</span>Projeta</div>
+<div class="k"><div><b class="crit">2</b>críticos</div><div><b>1</b>atenção</div><div><b>4</b>atrasadas</div></div>
+<div class="h">Projetos</div>
+<div class="row"><span class="pill pc">Crítico</span>Coqueria Bateria 3<span class="t">−17 p.p.</span></div>
+<div class="row"><span class="pill pa">Atenção</span>Screw Feeder<span class="t">sem linha de base</span></div>
+<div class="h">Pendente hoje</div>
+<div class="row">Aprovar medição de novembro<span class="t crit">2d atraso</span></div>
+<span class="btn">Registrar</span></div></div>
+<div class="card-body"><h3>1 · Grafite</h3><p>Visual calmo e quase monocromático, no estilo da Apple, com um único azul para as ações. Usa a fonte do sistema e passa uma sensação premium e atemporal. O risco é parecer genérico se os detalhes forem descuidados.</p></div></div>
+
+<div class="card" data-choice="engenharia" onclick="toggleSelect(this)"><div class="card-image"><div class="v b">
+<div class="wm"><span class="mk">P</span>Projeta</div>
+<div class="k"><div><b class="crit">2</b>críticos</div><div><b>1</b>atenção</div><div><b>4</b>atrasadas</div></div>
+<div class="h">Projetos</div>
+<div class="row"><span class="pill pc">Crítico</span>Coqueria Bateria 3<span class="t">−17 p.p.</span></div>
+<div class="row"><span class="pill pa">Atenção</span>Screw Feeder<span class="t">sem linha de base</span></div>
+<div class="h">Pendente hoje</div>
+<div class="row">Aprovar medição de novembro<span class="t crit">2d atraso</span></div>
+<span class="btn">Registrar</span></div></div>
+<div class="card-body"><h3>2 · Engenharia</h3><p>Fundo cor de papel, azul-marinho profundo e um toque de amarelo de segurança. Os números usam fonte monoespaçada, como numa prancha técnica. Tem a cara de planejamento industrial, que é o seu público.</p></div></div>
+
+<div class="card" data-choice="noturno" onclick="toggleSelect(this)"><div class="card-image"><div class="v c">
+<div class="wm"><span class="mk">P</span>Projeta</div>
+<div class="k"><div><b class="crit">2</b>críticos</div><div><b>1</b>atenção</div><div><b>4</b>atrasadas</div></div>
+<div class="h">Projetos</div>
+<div class="row"><span class="pill pc">Crítico</span>Coqueria Bateria 3<span class="t">−17 p.p.</span></div>
+<div class="row"><span class="pill pa">Atenção</span>Screw Feeder<span class="t">sem linha de base</span></div>
+<div class="h">Pendente hoje</div>
+<div class="row">Aprovar medição de novembro<span class="t crit">2d atraso</span></div>
+<span class="btn">Registrar</span></div></div>
+<div class="card-body"><h3>3 · Sala de controle</h3><p>Tema escuro por padrão, com destaque em verde-água e alta densidade de informação. Parece um centro de operações. Funciona bem em telas grandes, mas cansa mais em reuniões e impressões.</p></div></div>
+</div>

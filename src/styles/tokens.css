@@ -30,31 +30,31 @@
   /* ── Superfícies ──────────────────────────────────────────────
      0 = fundo da aplicação   1 = painel/card
      2 = alternativa sutil    3 = recuado (headers, trilhos)      */
-  --surface-0: oklch(0.965 0.004 95);
-  --surface-1: oklch(0.995 0.002 95);
-  --surface-2: oklch(0.982 0.003 95);
-  --surface-3: oklch(0.942 0.006 95);
-  --surface-inset: oklch(0.918 0.008 95);
+  --surface-0: #f7f7f5;
+  --surface-1: #ffffff;
+  --surface-2: #fbfbfa;
+  --surface-3: #efefec;
+  --surface-inset: #e8e8e5;
 
   /* ── Texto ────────────────────────────────────────────────────
      1 = primário   2 = secundário   3 = terciário/desabilitado   */
-  --text-1: oklch(0.205 0.008 75);
-  --text-2: oklch(0.455 0.009 75);
-  --text-3: oklch(0.535 0.008 75);
-  --text-on-accent: oklch(1 0 0);
+  --text-1: #1a1a1a;
+  --text-2: #55554f;
+  --text-3: #6e6e69;
+  --text-on-accent: #1a1a1a;
 
   /* ── Traços ───────────────────────────────────────────────────
      hairline = divisórias internas (0.5px em telas @2x)
      strong   = bordas de controle e limites de painel            */
-  --line-hairline: oklch(0.205 0.008 75 / 0.10);
-  --line-strong: oklch(0.205 0.008 75 / 0.18);
+  --line-hairline: rgb(26 26 26 / 0.08);
+  --line-strong: rgb(26 26 26 / 0.16);
 
   /* ── Estados de cronograma ────────────────────────────────────
      A ÚNICA fonte de cor semântica do produto. Substitui os
      STATUS_COLORS que viviam hardcoded dentro do PageGantt.      */
   --sched-not-started: oklch(0.655 0.021 265);
   --sched-on-track: oklch(0.600 0.140 250);
-  --sched-at-risk: oklch(0.720 0.150 75);
+  --sched-at-risk: oklch(0.780 0.150 92);
   --sched-late: oklch(0.585 0.200 25);
   --sched-done: oklch(0.620 0.135 155);
   --sched-critical: oklch(0.520 0.235 15);
@@ -68,7 +68,7 @@
   /* Variantes suaves — fundo de badge/pill sem competir com o texto */
   --sched-not-started-soft: oklch(0.655 0.021 265 / 0.13);
   --sched-on-track-soft: oklch(0.600 0.140 250 / 0.13);
-  --sched-at-risk-soft: oklch(0.720 0.150 75 / 0.16);
+  --sched-at-risk-soft: oklch(0.860 0.120 95 / 0.35);
   --sched-late-soft: oklch(0.585 0.200 25 / 0.13);
   --sched-done-soft: oklch(0.620 0.135 155 / 0.14);
   --sched-critical-soft: oklch(0.520 0.235 15 / 0.13);
@@ -86,7 +86,7 @@
      a cor cheia; só TEXTO usa -ink.                                  */
   --sched-not-started-ink: oklch(0.500 0.025 265);
   --sched-on-track-ink: oklch(0.495 0.150 250);
-  --sched-at-risk-ink: oklch(0.520 0.120 65);
+  --sched-at-risk-ink: oklch(0.480 0.100 85);
   --sched-late-ink: oklch(0.510 0.195 25);
   --sched-done-ink: oklch(0.490 0.120 155);
   --sched-critical-ink: oklch(0.480 0.220 15);
@@ -145,7 +145,7 @@
   --dur-2: 200ms; /* transição de painel                */
   --dur-3: 320ms; /* entrada de overlay                 */
   --ease-standard: cubic-bezier(0.2, 0, 0, 1);
-  --ease-spring: cubic-bezier(0.34, 1.26, 0.64, 1);
+  --ease-spring: cubic-bezier(0.16, 1, 0.3, 1); /* criticamente amortecido: sem overshoot */
 
   /* ── Foco ─────────────────────────────────────────────────────  */
   --focus-ring: 0 0 0 2px var(--surface-1), 0 0 0 4px var(--brand);
@@ -155,15 +155,15 @@
    2. TEMA ESCURO
    ─────────────────────────────────────────────────────────────── */
 [data-theme='dark'] {
-  --surface-0: oklch(0.155 0.005 75);
-  --surface-1: oklch(0.205 0.006 75);
-  --surface-2: oklch(0.245 0.007 75);
-  --surface-3: oklch(0.285 0.008 75);
-  --surface-inset: oklch(0.125 0.005 75);
+  --surface-0: #121212;
+  --surface-1: #1a1a1a;
+  --surface-2: #222222;
+  --surface-3: #2a2a2a;
+  --surface-inset: #0d0d0d;
 
-  --text-1: oklch(0.955 0.004 265);
-  --text-2: oklch(0.725 0.009 265);
-  --text-3: oklch(0.640 0.011 265);
+  --text-1: #f2f2f4;
+  --text-2: #b4b4b8;
+  --text-3: #9a9a9f;
 
   --line-hairline: oklch(1 0 0 / 0.09);
   --line-strong: oklch(1 0 0 / 0.17);
@@ -171,7 +171,7 @@
   /* Estados: elevados em lightness para manter contraste no escuro */
   --sched-not-started: oklch(0.640 0.022 265);
   --sched-on-track: oklch(0.685 0.135 250);
-  --sched-at-risk: oklch(0.780 0.145 75);
+  --sched-at-risk: oklch(0.820 0.140 92);
   --sched-late: oklch(0.660 0.185 25);
   --sched-done: oklch(0.700 0.130 155);
   --sched-critical: oklch(0.620 0.215 18);
@@ -181,7 +181,7 @@
 
   --sched-not-started-soft: oklch(0.640 0.022 265 / 0.20);
   --sched-on-track-soft: oklch(0.685 0.135 250 / 0.20);
-  --sched-at-risk-soft: oklch(0.780 0.145 75 / 0.20);
+  --sched-at-risk-soft: oklch(0.820 0.140 92 / 0.20);
   --sched-late-soft: oklch(0.660 0.185 25 / 0.20);
   --sched-done-soft: oklch(0.700 0.130 155 / 0.20);
   --sched-critical-soft: oklch(0.620 0.215 18 / 0.22);
@@ -192,7 +192,7 @@
 
   --sched-not-started-ink: oklch(0.720 0.022 265);
   --sched-on-track-ink: oklch(0.760 0.120 250);
-  --sched-at-risk-ink: oklch(0.820 0.135 75);
+  --sched-at-risk-ink: oklch(0.860 0.130 92);
   --sched-late-ink: oklch(0.740 0.160 25);
   --sched-done-ink: oklch(0.770 0.120 155);
   --sched-critical-ink: oklch(0.720 0.180 18);
@@ -244,7 +244,7 @@
   --accent: var(--surface-3);
   --accent-foreground: var(--text-1);
   --destructive: var(--sched-late);
-  --destructive-foreground: var(--text-on-accent);
+  --destructive-foreground: #ffffff;
   --border: var(--line-hairline);
   --input: var(--line-strong);
   --ring: var(--brand);

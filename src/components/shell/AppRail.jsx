@@ -3,6 +3,8 @@ import { AppContext } from '@/context/AppContext';
 import { cn } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { useManagement } from '@/features/management/ManagementContext';
+import { attentionForTask, localDate } from '@/features/management/model';
 import {
   LayoutGrid,
   CalendarCheck2,
@@ -16,7 +18,7 @@ import {
 } from 'lucide-react';
 
 const NAV_ITEMS = [
-  { id: 'pageToday', icon: CalendarCheck2, label: 'Hoje', badge: 'anomalies' },
+  { id: 'pageToday', icon: CalendarCheck2, label: 'Hoje', badge: 'overdue' },
   { id: 'pagePortfolio', icon: LayoutGrid, label: 'Projetos' },
   { id: 'pageReports', icon: FileBarChart, label: 'Relatórios' },
   { id: 'pageSettings', icon: Settings, label: 'Configurações' },
@@ -53,8 +55,12 @@ export default function AppRail() {
     ? [...NAV_ITEMS, ADMIN_ITEM]
     : NAV_ITEMS;
 
-  const openAnomalies = state.anomalies.filter((a) => a.status === 'aberta').length;
-  const badgeFor = (key) => (key === 'anomalies' ? openAnomalies : 0);
+  /* O badge de "Hoje" é o mesmo número de "ações atrasadas" da tela. */
+  const management = useManagement();
+  const cutoff = localDate();
+  const liveProjects = new Set((state.projects || []).map((p) => p.id));
+  const overdue = (management?.tasks || []).filter((t) => liveProjects.has(t.projectId) && attentionForTask(t, cutoff) === 'Atrasada').length;
+  const badgeFor = (key) => (key === 'overdue' ? overdue : 0);
 
   return (
     <div
@@ -118,7 +124,7 @@ export default function AppRail() {
                 </span>
                 <span
                   className={cn(
-                    'flex-1 whitespace-nowrap text-body font-medium',
+                    'flex-1 whitespace-nowrap text-left text-body font-medium',
                     'transition-opacity duration-150',
                     open ? 'opacity-100' : 'opacity-0'
                   )}
@@ -173,7 +179,7 @@ function RailAction({ open, icon: Icon, label, onClick }) {
       </span>
       <span
         className={cn(
-          'whitespace-nowrap text-small transition-opacity duration-150',
+          'flex-1 whitespace-nowrap text-left text-small transition-opacity duration-150',
           open ? 'opacity-100' : 'opacity-0'
         )}
       >

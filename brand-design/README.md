@@ -19,7 +19,7 @@ e mantém espessura óptica igual em todos os traços.
 | Arquivo | Uso |
 |---|---|
 | `logo-mark.svg` / `logo-mark-dark.svg` | Símbolo sem fundo (claro / escuro) |
-| `app-icon.svg` / `app-icon-dark.svg` | Favicon, ícone de app, rail (copiado para `public/logo-premium.svg`) |
+| `app-icon.svg` / `app-icon-dark.svg` | Ícone de app e rail (`public/logo-premium.svg`); favicon em `public/favicon.svg`, `favicon.ico`, `favicon-32.png`, `apple-touch-icon.png` |
 | `logo-horizontal.svg` / `-dark.svg` | Símbolo + "Projeta" em Archivo 600 |
 | `*-512.png` | Rasters para e-mail e redes |
 

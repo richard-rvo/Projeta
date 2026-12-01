@@ -41,4 +41,10 @@ describe('saúde de projeto vazio', () => {
     expect(health.nextStep).toEqual({ label: 'Monte o cronograma', tab: 'gantt' });
     expect(health.management.reasons.join(' ')).not.toMatch(/\(s\)/);
   });
+
+  it('projeto concluído nunca fica crítico', () => {
+    const health = projectHealth({ status: 'Concluído', updateCadence: 'weekly' }, [], [{ status: 'todo', priority: 'high', dueDate: '2026-11-01' }], '2026-11-30');
+    expect(health.overall).toBe('done');
+    expect(health.nextStep).toBeNull();
+  });
 });

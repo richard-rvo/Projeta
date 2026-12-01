@@ -6,7 +6,7 @@ import { ChevronLeft } from 'lucide-react';
 import { ManagementState } from './ManagementTasks';
 import { localDate, projectHealth } from './model';
 
-const statusLabel = { good: 'Em dia', attention: 'Atenção', critical: 'Crítico', insufficient: 'Dados insuficientes' };
+const statusLabel = { good: 'Em dia', attention: 'Atenção', critical: 'Crítico', insufficient: 'Sem plano', done: 'Concluído' };
 const field = 'w-full rounded-md border border-line bg-surface-0 px-3 py-2 text-small text-text-1';
 
 export default function ManagementReport() {

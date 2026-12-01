@@ -21,7 +21,7 @@ const buttonVariants = cva(
         ghost:
           "text-muted-foreground hover:bg-accent hover:text-accent-foreground",
         nav: "text-muted-foreground hover:bg-accent hover:text-accent-foreground",
-        navActive: "bg-primary/10 text-brand-ink hover:bg-primary/15",
+        navActive: "bg-surface-3 font-semibold text-text-1 hover:bg-surface-inset",
         link: "text-brand-ink underline-offset-4 hover:underline",
       },
       size: {
